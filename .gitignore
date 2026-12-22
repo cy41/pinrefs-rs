@@ -1,0 +1,8 @@
+/target/
+.DS_Store
+.env
+/coverage/
+/node_modules/
+*.tgz
+*.tar.gz
+npm-debug.log*

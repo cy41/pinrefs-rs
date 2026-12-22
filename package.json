@@ -1,0 +1,27 @@
+{
+  "name": "pinrefs",
+  "version": "1.0.0",
+  "description": "A Rust CLI for collecting, verifying and browsing public Pinterest images offline",
+  "license": "MIT",
+  "repository": "github:cy41/pinrefs-rs",
+  "homepage": "https://github.com/cy41/pinrefs-rs#readme",
+  "bugs": "https://github.com/cy41/pinrefs-rs/issues",
+  "keywords": ["pinterest", "design", "reference", "gallery", "cli"],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "pinrefs": "npm/pinrefs.cjs"
+  },
+  "scripts": {
+    "test": "cargo build --release --locked --target-dir target && node scripts/stage-npm.cjs && node scripts/check-npm.cjs"
+  },
+  "files": ["npm/pinrefs.cjs", "skills/", "README.md", "LICENSE"],
+  "optionalDependencies": {
+    "pinrefs-darwin-arm64": "1.0.0",
+    "pinrefs-darwin-x64": "1.0.0",
+    "pinrefs-linux-x64": "1.0.0",
+    "pinrefs-linux-arm64": "1.0.0",
+    "pinrefs-win32-x64": "1.0.0"
+  }
+}

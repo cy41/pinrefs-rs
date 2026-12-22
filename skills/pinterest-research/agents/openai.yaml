@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pinterest Research"
+  short_description: "Collect and verify Pinterest images in offline galleries"
+  default_prompt: "Use $pinterest-research to build an offline gallery of iPhone onboarding references with source links."

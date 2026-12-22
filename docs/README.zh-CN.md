@@ -1,0 +1,96 @@
+![Pinrefs · 离线收藏 Pinterest 设计参考](banner.svg)
+
+[English](../README.md) · [下载 v1.0.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.0.0) · [命令手册](cli.zh-CN.md) · [Codex Skill](../skills/pinterest-research/SKILL.md)
+
+**Pinrefs** 把 Pinterest 公开搜索、画板或单条 Pin 整理成离线图集。每张图都保留尺寸和出处，相同内容只存一份。原生版不依赖 Python、Node.js、浏览器插件或登录账号。
+
+```sh
+pinrefs search "Swiss poster design" -n 10 --download -o ./posters
+```
+
+打开 `posters/index.html`。可以按方向筛选，点图放大，按 ← 和 → 翻页，Esc 关闭。下面的截图用 10 张项目原创海报演示，实际搜索结果会变化。
+
+![Paper Studies 离线图集实拍](gallery.png)
+
+## 安装
+
+从 [GitHub Release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.0.0) 选择对应电脑的安装包。可先核对 [SHA-256](https://github.com/cy41/pinrefs-rs/releases/download/v1.0.0/SHA256SUMS)。
+
+| 设备 | 原生包文件名后缀 |
+| --- | --- |
+| Apple 芯片 Mac | `aarch64-apple-darwin.tar.gz` |
+| Intel Mac | `x86_64-apple-darwin.tar.gz` |
+| Linux x64 或 ARM64，glibc | `x86_64-unknown-linux-gnu.tar.gz` 或 `aarch64-unknown-linux-gnu.tar.gz` |
+| Windows x64 | `x86_64-pc-windows-msvc.zip` |
+
+**macOS 和 Linux** 解压后进入目录，运行 `./pinrefs --version`。运行 `./install.sh` 可同时安装 CLI 与 Codex Skill，确保 `~/.local/bin` 已加入 PATH。macOS 构建未做 Apple 公证。
+
+**Windows** 解压后在 PowerShell 中运行 `.\pinrefs.exe --version`。将下文的 `pinrefs` 换成 `.\pinrefs.exe`，或将所在目录加入 Path。Windows 版未签名。
+
+**npm** 需要 Node.js 20 或以上。在同一个 GitHub Release 里下载 `pinrefs-1.0.0.tgz` 和本机对应的平台包。进入下载目录，以下示例适用于 Apple 芯片 Mac，其他平台将 `darwin-arm64` 替换为 `darwin-x64`、`linux-x64`、`linux-arm64` 或 `win32-x64`。
+
+```sh
+npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.0.0.tgz ./pinrefs-darwin-arm64-1.0.0.tgz
+pinrefs --version
+```
+
+**源码安装** 需要 Rust 1.89 或更新版本。
+
+```sh
+git clone --branch v1.0.0 --depth 1 https://github.com/cy41/pinrefs-rs.git
+cd pinrefs-rs
+cargo install --locked --path .
+```
+
+## 五条常用命令
+
+| 命令 | 示例 | 用途 |
+| --- | --- | --- |
+| `search` | `pinrefs search "iPhone 引导页" -n 8` | 先预览，不保存图片 |
+| `save` | `pinrefs save hits.json --pick 2,1,5 -o ./refs` | 按指定顺序保存 |
+| `list` | `pinrefs list ./refs` | 离线读取标题、尺寸和出处 |
+| `verify` | `pinrefs verify ./refs` | 离线核对文件长度、格式、尺寸和摘要 |
+| `resume` | `pinrefs resume ./refs` | 复用有效文件，补齐缺失和损坏项并重建页面 |
+
+搜索排序可能变化，用同一份 JSON 选图更稳。下例假设预览至少包含 5 条，编号从 1 开始。
+
+```sh
+pinrefs search "iPhone onboarding" -n 12 --json > hits.json
+pinrefs save hits.json --pick 2,1,5 --title "首次使用" -o ./refs
+pinrefs list ./refs
+pinrefs verify ./refs
+```
+
+下载中断后运行 `pinrefs resume ./refs`。移动图集时请一起保留 `index.html`、`images/` 和 `manifest.json`。
+
+也可直接传入公开画板、单条 Pin 或搜索页的完整链接。
+
+```sh
+pinrefs search "https://www.pinterest.com/panora_watch/uiux/" -n 6
+pinrefs search "https://www.pinterest.com/pin/177962622755068364/" --download -o ./single
+pinrefs search "https://www.pinterest.com/search/pins/?q=editorial%20design" -n 4
+```
+
+## 让 AI 帮忙
+
+需要能在本地执行命令的助手。分析设计时，还需要助手能打开本地图片。macOS 和 Linux 用户通过 `./install.sh` 安装后，在 Codex 新对话中即可使用。其他安装方式可将原生包里的整个 `skills/pinterest-research` 目录复制到 `$CODEX_HOME/skills` 或 `~/.codex/skills` 中。
+
+**比较不同引导方式**
+
+> 用 Pinrefs 收集最多 10 张记账 App 引导页，保存到 ./onboarding。打开实际图片，挑出 3 种引导用户完成第一步的方式。用表格列出文件名、Pin 链接、首个操作和各自的取舍。看不清的内容请标明。
+
+**把已有候选整理成情绪板**
+
+> 读取当前目录的 hits.json，依次选第 2、1、5 条，标题叫「留白与字体」。保存到 ./type-study 后验图，给我图集路径、去重数量和来源链接。遇到编号不存在先告诉我，别重新搜索。
+
+**交付前修复缺图**
+
+> 用 Pinrefs 检查 ./refs。发现缺图或文件损坏时续传一次，再校验。遇到限流就停。告诉我复用了几张、下载了几张、哪些摘要有变化、还缺什么。保留无关文件。
+
+脚本可追加 `--json`。退出码 0 表示成功，5 时从标准输出查看 `invalid`、`pending`、`failed`，2 和 4 时从标准错误查看原因。详见 [命令手册](cli.zh-CN.md)。
+
+## 使用范围
+
+仅限访客可见内容，搜索和画板最多读取首批 50 条。部分访客链接无法单独打开，可以直接从预览 JSON 选图。视频只保存静态封面。项目独立于 Pinterest。请尊重访问限制与作者权利，Pin 链接和账号名本身无法证明作者或授权。
+
+[贡献指南](../CONTRIBUTING.md) · [安全反馈](../SECURITY.md) · [MIT 许可](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.txt)

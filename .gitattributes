@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+THIRD_PARTY_NOTICES.txt -whitespace linguist-generated=true

@@ -1,0 +1,72 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pinrefs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  distribution:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, platform: linux-x64, node: 20 }
+          - { os: ubuntu-22.04-arm, platform: linux-arm64, node: 24 }
+          - { os: macos-15, platform: darwin-arm64, node: 24 }
+          - { os: macos-15-intel, platform: darwin-x64, node: 24 }
+          - { os: windows-2025, platform: win32-x64, node: 24 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Prepare toolchain
+        run: |
+          rustup default stable
+          cargo fetch --locked
+          node -e "require('node:assert').equal(process.platform + '-' + process.arch, '${{ matrix.platform }}')"
+      - name: Check formatting, lints and notices
+        if: matrix.platform == 'linux-x64'
+        run: |
+          rustup component add clippy rustfmt
+          cargo fmt --check
+          cargo clippy --offline --locked --all-targets -- -D warnings
+          node scripts/notices.cjs --check
+      - name: Run Rust tests without Pinterest
+        run: cargo test --release --offline --locked
+      - name: Install and test packed npm CLI
+        run: npm test
+      - name: Check native install, rollback and packaging
+        if: runner.os != 'Windows'
+        run: |
+          node scripts/check-registry.cjs
+          ./scripts/check-install.sh
+          ./scripts/package.sh
+      - name: Check the portable Windows ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - name: Save verified packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pinrefs-${{ matrix.platform }}
+          path: |
+            target/npm/*.tgz
+            target/*.tar.gz
+            target/*.zip
+          if-no-files-found: error
+          retention-days: 7

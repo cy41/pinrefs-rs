@@ -1,0 +1,62 @@
+# Building and distributing Pinrefs
+
+[Home](../README.md) · [Contributing](../CONTRIBUTING.md)
+
+## Release downloads
+
+[Pinrefs 1.0.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.0.0) is distributed through GitHub Releases. It includes five native archives, six npm tarballs, and `SHA256SUMS`. The npm packages are available as release assets and have yet to be published to the public npm registry.
+
+| Platform | Native archive | npm platform tarball |
+| --- | --- | --- |
+| Apple Silicon | macOS ARM64 `.tar.gz` | `pinrefs-darwin-arm64-1.0.0.tgz` |
+| Intel Mac | macOS x86-64 `.tar.gz` | `pinrefs-darwin-x64-1.0.0.tgz` |
+| Linux x86-64 (glibc) | Linux x86-64 `.tar.gz` | `pinrefs-linux-x64-1.0.0.tgz` |
+| Linux ARM64 (glibc) | Linux ARM64 `.tar.gz` | `pinrefs-linux-arm64-1.0.0.tgz` |
+| Windows x64 | Windows x64 `.zip` | `pinrefs-win32-x64-1.0.0.tgz` |
+
+Compare your download against its entry in `SHA256SUMS`. Compute the hash with `shasum -a 256` on macOS, `sha256sum` on Linux, or `Get-FileHash -Algorithm SHA256` in PowerShell.
+
+Open a terminal in the extracted directory and run `./pinrefs --version` on macOS or Linux, or `.\pinrefs.exe --version` in PowerShell. The macOS and Linux archives include `./install.sh` for installing the CLI and Codex skill. Native archives run without Node.js or a Rust toolchain.
+
+For npm, use Node.js 20 or later. Download `pinrefs-1.0.0.tgz` and exactly one matching platform tarball. Run the following in a dedicated directory containing both tarballs, substituting the platform filename when needed.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.0.0.tgz ./pinrefs-darwin-arm64-1.0.0.tgz
+npx --no-install pinrefs --version
+```
+
+## Build and test locally
+
+```sh
+cargo fetch --locked
+node scripts/notices.cjs --check
+npm test
+```
+
+`npm test` builds the release executable, writes the CLI and host platform tarballs to `target/npm/`, and tests an offline installation into a temporary directory. The CLI package declares exact-version optional dependencies for all five platforms. Its launcher checks the platform package version, runs the native executable, and passes through standard input, output, and exit status. Keep optional dependencies enabled during installation.
+
+If you have a prebuilt executable, pass its path to the staging script and test the resulting host packages.
+
+```sh
+node scripts/stage-npm.cjs ./target/release/pinrefs
+node scripts/check-npm.cjs
+```
+
+Use `pinrefs.exe` for the Windows executable path. On macOS and Linux, these additional checks exercise installation by package name, native installation, and native packaging.
+
+```sh
+node scripts/check-registry.cjs
+./scripts/check-install.sh
+./scripts/package.sh
+```
+
+The registry check uses a temporary npm prefix and serves the built packages on localhost. `package.sh` writes the native tarball to `target/`. On Windows, run `pwsh -File scripts/package-windows.ps1` after building the release executable to create and test the portable ZIP.
+
+## Prepare a GitHub release
+
+1. Keep `Cargo.toml`, `package.json`, and the platform package versions in sync. Build with `Cargo.lock` and regenerate the third-party notices if dependencies change.
+2. Check all five platform jobs in [GitHub Actions](https://github.com/cy41/pinrefs-rs/actions). Collect the archives and tarballs built from the tagged commit. Keep one shared npm CLI tarball and the five host-specific platform tarballs.
+3. Inspect the archives for the executable, license, and third-party notices. On Windows, confirm the ZIP contains `pinrefs.exe`. Smoke-test the installed command with `--version` and `--help` on each supported platform.
+4. Generate `SHA256SUMS` over the exact files being uploaded. Confirm the release tag, release notes, installation links, and checksums before publishing the GitHub Release.
+
+CI builds and tests release candidates with read-only repository permissions. Publication is a separate release step.
