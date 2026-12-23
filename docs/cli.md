@@ -117,7 +117,7 @@ Individual image download failures are reported in `failed` in the gallery resul
 
 ## Switch from the Python installation
 
-On macOS or Linux, run the installer from the repository or an extracted native release. The installer manages the CLI at `~/.local/bin/pinrefs` and the skill under `$CODEX_HOME/skills` or `~/.codex/skills`.
+On macOS or Linux, the repository’s `./install.sh` installs the CLI at `~/.local/bin/pinrefs` and the skill at `~/.agents/skills/pinterest-research`. This is the same user directory that `pinrefs skill install codex --global` uses. See the [skill guide](skills.md#native-installer-on-macos-and-linux) for upgrades and older native archives.
 
 ```sh
 ./install.sh              # Install or upgrade the Rust version

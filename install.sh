@@ -1,9 +1,9 @@
 #!/bin/sh
-# 安装包与源码共用入口。只切换由本工具管理的链接。
+# 安装包与源码共用入口。技能目录由 CLI 校验和更新。
 set -eu
 cd "$(dirname "$0")"
 bin="$HOME/.local/bin/pinrefs"
-skills="${CODEX_HOME:-$HOME/.codex}/skills"
+skills="$HOME/.agents/skills"
 skill="$skills/pinterest-research"
 root="$HOME/.local/share/pinrefs-rs"
 legacy="$HOME/pinrefs"
@@ -16,24 +16,51 @@ case "$#" in
     *) exit 2 ;;
 esac
 fail() { echo "$1" >&2; exit 1; }
+is_release() {
+    # 只匹配脚本生成的 releases/<16 位版本摘要>/<文件名>。
+    parent=${1%/*}
+    id=${parent##*/}
+    case "$id" in *[!0-9a-f]*) return 1 ;; esac
+    [ "${#id}" -eq 16 ] && [ "$1" = "$root/releases/$id/$2" ]
+}
+require_switch() {
+    [ "$action" != install ] || fail 'Found an existing Python installation. Run ./install.sh --switch to switch to Rust and keep rollback available.'
+}
 check_existing() {
     if [ -L "$1" ]; then
         target=$(readlink "$1")
-        case "$target" in
-            "$root"/releases/*/"$3") return ;;
-            "$2") [ "$action" != install ] || fail 'Found an existing Python installation. Run ./install.sh --switch to switch to Rust and keep rollback available.'; return ;;
-        esac
+        if is_release "$target" "$3"; then return; fi
+        if [ "$target" = "$2" ]; then require_switch; return; fi
     fi
     if [ -e "$1" ] || [ -L "$1" ]; then fail "Refusing to replace an unmanaged file at $1"; fi
 }
-check_existing "$bin" "$old_bin" pinrefs
-check_existing "$skill" "$old_skill" pinterest-research
-mkdir -p "$HOME/.local/bin" "$skills" "$root/releases"
+legacy_links() {
+    # CODEX_HOME 只用于查找旧入口。保留手工安装的目录和其他链接。
+    for home in "$HOME/.codex" "${CODEX_HOME:-$HOME/.codex}"; do
+        link="$home/skills/pinterest-research"
+        [ -L "$link" ] || continue
+        if [ "$home/skills" -ef "$skills" ]; then continue; fi
+        target=$(readlink "$link")
+        if [ "$target" = "$old_skill" ]; then
+            require_switch
+        elif ! is_release "$target" pinterest-research; then
+            continue
+        fi
+        if [ "$1" = remove ]; then unlink "$link"; fi
+    done
+}
+check_paths() {
+    check_existing "$bin" "$old_bin" pinrefs
+    [ ! -L "$HOME/.agents" ] && [ ! -L "$skills" ] || fail "Refusing to follow a symbolic link to $skills"
+    if [ -L "$skill" ]; then check_existing "$skill" "$old_skill" pinterest-research; fi
+    legacy_links check
+}
+check_paths
+mkdir -p "$HOME/.local/bin" "$root/releases"
 if [ "$action" = rollback ]; then
     [ -x "$old_bin" ] && [ -f "$old_skill/SKILL.md" ] || fail 'No previous Python installation found. The current installation is unchanged.'
     "$old_bin" --help >/dev/null
     new_bin=$old_bin
-    new_skill=$old_skill
 else
     if [ -f ./pinrefs ]; then
         src=./pinrefs
@@ -70,14 +97,43 @@ replace_link() {
     esac
     rmdir "$scratch"
 }
-# 编译可能耗时，切换前再次确认两个入口仍属于本工具。
-check_existing "$bin" "$old_bin" pinrefs
-check_existing "$skill" "$old_skill" pinterest-research
+install_skill() {
+    if [ "$action" = rollback ]; then
+        ln -s "$old_skill" "$skill"
+    else
+        "$new_bin" skill install codex --global
+    fi
+}
+
+# 编译可能耗时，切换前再次确认入口。普通更新交给 CLI 原子替换。
+check_paths
 previous=$(readlink "$bin" || true)
-replace_link "$new_bin" "$bin"
-if ! replace_link "$new_skill" "$skill"; then
-    if [ -n "$previous" ]; then replace_link "$previous" "$bin"; else unlink "$bin"; fi
-    fail 'Skill installation failed. Restored the previous command.'
+saved=
+if [ "$action" = rollback ]; then
+    mkdir -p "$skills"
+    if [ -e "$skill" ] && [ ! -L "$skill" ]; then
+        # 旧版本可能没有全局安装功能。只回退能由当前 CLI 校验的目录。
+        is_release "$previous" pinrefs && [ -f "$skill/.pinrefs-skill.json" ] || fail "Cannot verify the installed skill at $skill"
+        "$bin" skill install --dir "$skills" --dry-run >/dev/null
+    fi
 fi
+# Python 使用链接，Rust 使用带安装记录的目录。仅切换类型时暂存旧入口。
+if [ -L "$skill" ] || { [ "$action" = rollback ] && [ -e "$skill" ]; }; then
+    saved=$(mktemp -d "$skills/.pinrefs.XXXXXX")
+    mv "$skill" "$saved/previous"
+fi
+if ! replace_link "$new_bin" "$bin" || ! install_skill; then
+    if [ "$(readlink "$bin" || true)" = "$new_bin" ]; then
+        if [ -n "$previous" ]; then replace_link "$previous" "$bin"; else unlink "$bin"; fi
+    fi
+    if [ -n "$saved" ]; then
+        if [ -e "$skill" ] || [ -L "$skill" ]; then fail "Previous skill preserved at $saved/previous"; fi
+        mv "$saved/previous" "$skill"
+        rmdir "$saved"
+    fi
+    fail 'Installation failed. Restored the previous installation.'
+fi
+if [ -n "$saved" ]; then rm -r "$saved"; fi
+legacy_links remove
 echo "Installed $bin"
-echo "Installed $skill"
+if [ "$action" = rollback ]; then echo "Installed $skill"; fi

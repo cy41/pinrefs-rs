@@ -12,14 +12,14 @@
 
 > 做 UI 设计、找设计灵感、做情绪板或竞品调研时，主动用 `$pinterest-research` 找参考，搜索只用公开或泛化的关键词。严格还原指定稿、纯修 Bug、只比价格或限定其他来源时跳过额外搜图。
 
-**升级到 v1.1.1** 后，npm 包和原生包都提供新版 Skill。如果之前用 `pinrefs skill install` 安装，请先更新 CLI，再用原来的目标和选项重跑安装命令。通过聊天应用导入的用户可[下载新版文件](#导入聊天应用)后重新导入。
+**升级到 v1.1.2** 时，如果之前运行过 `./install.sh`，请使用[新版原生包里的安装脚本](#macos-和-linux-安装脚本)迁移技能。如果之前用 `pinrefs skill install` 安装，请先更新 CLI，再用原来的目标和选项重跑安装命令。
 
 ## 给本地智能体安装
 
-先在智能体执行命令的环境中安装 Pinrefs。使用原生包时，解压后把 `pinrefs` 或 `pinrefs.exe` 所在目录加入 `PATH`，也可以直接用可执行文件的完整路径运行。通过 npm 安装需要 Node.js 20 或更新版本。 [Pinrefs v1.1.1 发布页](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1)
+先在智能体执行命令的环境中安装 Pinrefs。使用原生包时，解压后把 `pinrefs` 或 `pinrefs.exe` 所在目录加入 `PATH`，也可以直接用可执行文件的完整路径运行。通过 npm 安装需要 Node.js 20 或更新版本。 [Pinrefs v1.1.2 发布页](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.2)
 
 ```sh
-npm install -g pinrefs@1.1.1
+npm install -g pinrefs@1.1.2
 pinrefs --version
 ```
 
@@ -47,7 +47,11 @@ pinrefs skill install --dir .kiro/skills --dry-run --json
 
 核对生成路径，在智能体中打开同一项目，再开始新对话。如果技能列表里还没出现，按客户端指引重新加载或重启会话。
 
-**已在 macOS 或 Linux 运行过 `./install.sh`？** 脚本已把 Codex 技能装在 `$CODEX_HOME/skills`（通常是 `~/.codex/skills`）。如果又在 `~/.agents/skills` 安装一份，Codex 可能显示两个同名条目。新装时若想让多个客户端共用用户级技能，可直接把解压出的程序加入 `PATH`，运行 `pinrefs skill install codex claude-code --global`，跳过 `./install.sh`。
+### macOS 和 Linux 安装脚本
+
+v1.1.2 的 `./install.sh` 和 `pinrefs skill install codex --global` 共用 `~/.agents/skills/pinterest-research` 下的同一份技能。安装成功后，脚本只移除旧版 Pinrefs 在 `~/.codex/skills` 或 `$CODEX_HOME/skills` 创建的技能软链接，保留其他文件和链接。
+
+从 v1.1.1 或更早版本升级时，请解压[新版原生包](README.zh-CN.md#原生包与离线安装)，进入新版目录再运行 `./install.sh`。旧脚本仍会将技能装到 Codex 目录。
 
 ### 客户端路径
 
@@ -72,19 +76,19 @@ Antigravity IDE 用 `antigravity` 目标写入官方用户目录。Kiro CLI 3.7.
 也可在目标项目中运行 Vercel Skills 安装器，从 GitHub 获取技能文件。加 `-g` 安装到用户目录，或用 `-a claude-code` 这类参数指定客户端。当前 `skills` 安装器需要 Node.js 22.20 或更新版本。执行工作流仍需单独安装 Pinrefs。 [Vercel Skills 命令手册](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add) · [版本要求](https://github.com/vercel-labs/skills#quick-start)
 
 ```sh
-npx skills add cy41/pinrefs-rs@v1.1.1 --skill pinterest-research
+npx skills add cy41/pinrefs-rs@v1.1.2 --skill pinterest-research
 ```
 
 ## 导入聊天应用
 
-按应用的导入格式选择文件。导入菜单以应用版本和工作区设置为准。 [Pinrefs v1.1.1 发布页](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1)
+按应用的导入格式选择文件。导入菜单以应用版本和工作区设置为准。 [Pinrefs v1.1.2 发布页](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.2)
 
 | 文件 | 内容 |
 | --- | --- |
-| [SKILL.md](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SKILL.md) | 单独的 Skill 定义文件 |
-| [pinterest-research.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research.zip) | ZIP 内保留 `pinterest-research/` 目录，文件路径为 `pinterest-research/SKILL.md` |
-| [pinterest-research-root.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research-root.zip) | ZIP 根目录直接包含 `SKILL.md` |
-| [pinrefs-instructions.txt](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-instructions.txt) | 可直接粘贴到对话中的纯文本说明 |
+| [SKILL.md](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/SKILL.md) | 单独的 Skill 定义文件 |
+| [pinterest-research.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinterest-research.zip) | ZIP 内保留 `pinterest-research/` 目录，文件路径为 `pinterest-research/SKILL.md` |
+| [pinterest-research-root.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinterest-research-root.zip) | ZIP 根目录直接包含 `SKILL.md` |
+| [pinrefs-instructions.txt](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-instructions.txt) | 可直接粘贴到对话中的纯文本说明 |
 
 | 应用 | 导入入口与文件 |
 | --- | --- |
@@ -93,7 +97,7 @@ npx skills add cy41/pinrefs-rs@v1.1.1 --skill pinterest-research
 | Gemini 应用 | 在 **Skills → Create → Upload** 选择 `SKILL.md` 或 `pinterest-research-root.zip`。 [Gemini 帮助](https://support.google.com/gemini/answer/18977944?hl=en) |
 | Perplexity Computer | 在 **Plugins → Add custom** 中选择上传技能，使用 `SKILL.md` 或 `pinterest-research-root.zip`。 [Perplexity 帮助](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills) |
 | Microsoft 365 Copilot Chat | 在 **Plugins → Add → Upload** 选择 `SKILL.md` 或 `pinterest-research-root.zip`。该功能需要 Copilot Premium。 [Microsoft Learn](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills#upload-the-skill) |
-| Kimi Work | 上传 `SKILL.md`，或向 Kimi 提供公开 [GitHub 技能目录](https://github.com/cy41/pinrefs-rs/tree/v1.1.1/skills/pinterest-research) 导入。 [Kimi 技能](https://www.kimi.com/features/skills) |
+| Kimi Work | 上传 `SKILL.md`，或向 Kimi 提供公开 [GitHub 技能目录](https://github.com/cy41/pinrefs-rs/tree/v1.1.2/skills/pinterest-research) 导入。 [Kimi 技能](https://www.kimi.com/features/skills) |
 
 如果应用只提供聊天输入框，可以粘贴 `pinrefs-instructions.txt` 指导当前对话。要注册原生 Skill，请使用应用的技能导入器或编辑器。
 

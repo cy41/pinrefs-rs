@@ -54,7 +54,7 @@ pinrefs search 'portrait' -n 4 --json | pinrefs save - --pick 1,3 -o ./portraits
 
 ## 切换安装
 
-macOS 和 Linux 可在仓库或解压的原生包内运行以下命令。安装脚本只更新本工具管理的链接。已有独立文件时会退出并保留文件。
+在 macOS 和 Linux 上，仓库里的 `./install.sh` 将 CLI 安装到 `~/.local/bin/pinrefs`，将 Skill 安装到 `~/.agents/skills/pinterest-research`，与 `pinrefs skill install codex --global` 共用同一份技能。升级和旧版原生包的用法见[多端安装说明](skills.zh-CN.md#macos-和-linux-安装脚本)。
 
 ```sh
 ./install.sh              # 新装或升级 Rust 版
@@ -62,7 +62,7 @@ macOS 和 Linux 可在仓库或解压的原生包内运行以下命令。安装�
 ./install.sh --rollback   # 旧安装仍在时恢复原命令与 Skill
 ```
 
-版本文件位于 `~/.local/share/pinrefs-rs/releases`。CLI 入口在 `~/.local/bin/pinrefs`，Skill 在 `$CODEX_HOME/skills` 或 `~/.codex/skills`。npm 和 Cargo 安装只注册命令。不要把多个版本放在 PATH 的同一优先级上，可用 `command -v pinrefs` 检查实际命令。
+版本文件位于 `~/.local/share/pinrefs-rs/releases`。npm 和 Cargo 安装只注册命令。不要把多个版本放在 PATH 的同一优先级上，可用 `command -v pinrefs` 检查实际命令。
 
 ## 安装 Skill
 
