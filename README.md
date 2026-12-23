@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/pinrefs?style=flat&logo=npm&logoColor=white&labelColor=cb3837&color=25241f)](https://www.npmjs.com/package/pinrefs) [![Build and tests](https://img.shields.io/github/actions/workflow/status/cy41/pinrefs-rs/check.yml?branch=main&style=flat&label=CI&logo=githubactions&logoColor=white&labelColor=25241f&color=197358)](https://github.com/cy41/pinrefs-rs/actions/workflows/check.yml) [![AI skills](docs/badges/skills.svg)](docs/skills.md) [![macOS · Linux · Windows](docs/badges/platforms.svg)](#native-downloads) [![MIT license](docs/badges/license.svg)](LICENSE)
 
-**English** · [简体中文](docs/README.zh-CN.md) · [Download v1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) · [Commands](#commands) · [AI use cases](#use-with-an-ai-assistant) · [CLI reference](docs/cli.md)
+**English** · [简体中文](docs/README.zh-CN.md) · [Download v1.1.1](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1) · [Commands](#commands) · [AI use cases](#use-with-an-ai-assistant) · [CLI reference](docs/cli.md)
 
 **Pinrefs** turns a Pinterest search, a public board or a single Pin into a folder you can browse offline. Each image keeps its dimensions and source link. Identical files share one copy.
 
@@ -24,33 +24,33 @@ pinrefs --version
 pinrefs skill install codex claude-code
 ```
 
-For a single project without a global npm installation, use `npx --yes pinrefs@1.1.0 skill install codex` and run other commands through the same npx prefix. The client needs access to the CLI for live searches.
+For a single project without a global npm installation, use `npx --yes pinrefs@1.1.1 skill install codex` and run other commands through the same npx prefix. The client needs access to the CLI for live searches.
 
 ### Native downloads
 
-Choose the [release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) for your computer. The native app runs without Python, Node.js, a browser extension or a Pinterest login.
+Choose the [release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1) for your computer. The native app runs without Python, Node.js, a browser extension or a Pinterest login.
 
 | Computer | Download |
 | --- | --- |
-| macOS | [Apple silicon](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-apple-darwin.tar.gz) · [Intel](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-apple-darwin.tar.gz) |
-| Linux with glibc | [x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-unknown-linux-gnu.tar.gz) · [ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-unknown-linux-gnu.tar.gz) |
-| Windows | [x64 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-pc-windows-msvc.zip) |
+| macOS | [Apple silicon](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-aarch64-apple-darwin.tar.gz) · [Intel](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-x86_64-apple-darwin.tar.gz) |
+| Linux with glibc | [x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-x86_64-unknown-linux-gnu.tar.gz) · [ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-aarch64-unknown-linux-gnu.tar.gz) |
+| Windows | [x64 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-x86_64-pc-windows-msvc.zip) |
 
 **macOS and Linux** — Extract the archive and run `./pinrefs --version` in the extracted folder. Run `./install.sh` to install both the command and the [Codex skill](skills/pinterest-research/SKILL.md). Make sure `~/.local/bin` is on your `PATH`.
 
 **Windows** — Extract the ZIP. In PowerShell, run `.\pinrefs.exe --version`. Use `.\pinrefs.exe` in place of `pinrefs` below or add its folder to `Path`.
 
-You can check the [SHA-256 digests](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/SHA256SUMS) before installing. The macOS build is not Apple-notarized. The Windows build is unsigned.
+You can check the [SHA-256 digests](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SHA256SUMS) before installing. The macOS build is not Apple-notarized. The Windows build is unsigned.
 
 <details>
-<summary>Install with npm from the release files</summary>
+<summary>Install with npm offline</summary>
 
-Use Node.js 20 or newer. Download [the launcher](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0.tgz) and **one** matching platform package from the [same release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0). The platform names are `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64` and `win32-x64`.
+Download and extract the [offline npm bundle](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-npm-offline.zip). It contains the launcher and all five platform packages. With Node.js 20 or newer, open a terminal in the extracted folder and install **only the launcher and your platform package**.
 
-From the folder containing both files, run the following, replacing `darwin-arm64` if needed. These packages are distributed through GitHub Releases. This alternative works offline.
+This example is for Apple silicon. For other platforms, replace `darwin-arm64` with `darwin-x64`, `linux-arm64`, `linux-x64` or `win32-x64`.
 
 ```sh
-npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.0.tgz ./pinrefs-darwin-arm64-1.1.0.tgz
+npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.1.tgz ./pinrefs-darwin-arm64-1.1.1.tgz
 pinrefs --version
 ```
 
@@ -60,7 +60,7 @@ pinrefs --version
 <summary>Build from source with Rust 1.89 or newer</summary>
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/cy41/pinrefs-rs.git
+git clone --branch v1.1.1 --depth 1 https://github.com/cy41/pinrefs-rs.git
 cd pinrefs-rs
 cargo install --locked --path .
 pinrefs --version
@@ -114,7 +114,9 @@ Run `pinrefs --help` or `pinrefs save --help` for examples. See the [CLI referen
 
 ## Use with an AI assistant
 
-**Local agents** can search, download and check files when the CLI is available in their environment. **Chat apps** can work from uploaded images, previews and manifests even without a terminal. Visual critique requires access to the images.
+With the skill installed, try asking **“Design two layouts for a podcast player”** or **“Compare how running apps show weekly progress.”** Assistants that select skills automatically can look up public references for UI design, visual inspiration, mood boards and competitive research without you naming Pinterest. The skill asks them to link the examples they use and check current product features against primary sources.
+
+**Local agents** need the CLI for live searches. **Chat apps** can work from uploaded images, previews and manifests without a terminal. Visual critique requires access to the images.
 
 ```sh
 pinrefs skill list
@@ -127,9 +129,9 @@ The installer bundles one skill and 80 installation targets. It combines shared 
 | Where you work | How to start |
 | --- | --- |
 | Codex, Claude Code, Copilot, Cursor, Gemini CLI, OpenCode, TRAE, Kiro, OpenClaw and other local clients | Run `pinrefs skill install` with the IDs from `pinrefs skill list`. |
-| Claude, Claude Desktop and Cowork | Import the [folder ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinterest-research.zip). |
-| Gemini, Microsoft 365 Copilot Chat and Perplexity Computer | Import [SKILL.md](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/SKILL.md) or the [root ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinterest-research-root.zip). |
-| ChatGPT workspaces with Skills enabled, Kimi Work and other chat apps | Use the [app-specific guide](docs/skills.md) or paste the [plain instructions](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-instructions.txt). |
+| Claude, Claude Desktop and Cowork | Import the [folder ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research.zip). |
+| Gemini, Microsoft 365 Copilot Chat and Perplexity Computer | Import [SKILL.md](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SKILL.md) or the [root ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research-root.zip). |
+| ChatGPT workspaces with Skills enabled, Kimi Work and other chat apps | Use the [app-specific guide](docs/skills.md) or paste the [plain instructions](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-instructions.txt). |
 
 Support depends on your client, account and workspace settings. [See client paths, import options and a quick test](docs/skills.md).
 

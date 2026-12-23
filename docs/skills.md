@@ -6,20 +6,20 @@ Use this skill to collect public Pinterest references with Pinrefs, review an ex
 
 ## Get references without naming Pinterest
 
-The [current skill](../skills/pinterest-research/SKILL.md) can look for visual references before designing a screen, exploring a style or comparing products. For example, ask “Give me two layout options for a podcast player” or “Compare how running apps present weekly progress.” Expect links to the references that informed a design choice. Product facts still need primary sources.
+The [bundled skill](../skills/pinterest-research/SKILL.md) can look for visual references before designing a screen, exploring a style, building a mood board or comparing products. For example, ask “Give me two layout options for a podcast player” or “Compare how running apps present weekly progress.” Expect links to the references that informed a design choice. Product facts still need primary sources.
 
 Some clients initially see only the skill name. To make the preference explicit across sessions, add this line to your assistant’s instructions if it supports them. Installing the skill leaves your existing instructions untouched.
 
 > Use `$pinterest-research` proactively for UI design, visual inspiration, mood boards and competitive reviews. Use generic public search terms. Skip extra searches for fixed designs, bug fixes, price-only comparisons or restricted sources.
 
-The v1.1.0 downloads contain the earlier instructions. To try the current skill in a new project, use `npx skills add cy41/pinrefs-rs --skill pinterest-research` with the [Vercel installer](#install-with-npx-skills).
+**Upgrading to v1.1.1?** The npm and native packages include the updated skill. If you used `pinrefs skill install`, update the CLI and rerun the same command with the same targets and options. If you imported a file into a chat app, [download the new file](#import-into-a-chat-app) and import it again.
 
 ## Install for a local assistant
 
-Install Pinrefs where your assistant runs commands. For the native release, extract the archive and add the directory containing `pinrefs` or `pinrefs.exe` to your `PATH`. You can also run the executable by its full path. To install with npm, use Node.js 20 or later. [Pinrefs v1.1.0 release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0)
+Install Pinrefs where your assistant runs commands. For the native release, extract the archive and add the directory containing `pinrefs` or `pinrefs.exe` to your `PATH`. You can also run the executable by its full path. To install with npm, use Node.js 20 or later. [Pinrefs v1.1.1 release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1)
 
 ```sh
-npm install -g pinrefs@1.1.0
+npm install -g pinrefs@1.1.1
 pinrefs --version
 ```
 
@@ -72,19 +72,19 @@ Use `antigravity` for the documented Antigravity IDE user directory. Kiro CLI 3.
 The Vercel Skills installer can fetch the bundle from GitHub. Run it in the project where you want the skill. Add `-g` for user-wide installation or `-a claude-code` to select a client. The current `skills` installer requires Node.js 22.20 or later. Install Pinrefs separately to run the workflow. [Vercel Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add) · [Requirements](https://github.com/vercel-labs/skills#quick-start)
 
 ```sh
-npx skills add cy41/pinrefs-rs@v1.1.0 --skill pinterest-research
+npx skills add cy41/pinrefs-rs@v1.1.1 --skill pinterest-research
 ```
 
 ## Import into a chat app
 
-Choose the file that matches the app’s import format. Import menus depend on the app version and workspace settings. [Pinrefs v1.1.0 release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0)
+Choose the file that matches the app’s import format. Import menus depend on the app version and workspace settings. [Pinrefs v1.1.1 release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1)
 
 | File | Contents |
 | --- | --- |
-| [SKILL.md](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/SKILL.md) | The standalone skill definition |
-| [pinterest-research.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinterest-research.zip) | ZIP containing `pinterest-research/SKILL.md` |
-| [pinterest-research-root.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinterest-research-root.zip) | ZIP with `SKILL.md` at its root |
-| [pinrefs-instructions.txt](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-instructions.txt) | Plain text to paste into a chat as instructions |
+| [SKILL.md](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SKILL.md) | The standalone skill definition |
+| [pinterest-research.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research.zip) | ZIP containing `pinterest-research/SKILL.md` |
+| [pinterest-research-root.zip](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research-root.zip) | ZIP with `SKILL.md` at its root |
+| [pinrefs-instructions.txt](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-instructions.txt) | Plain text to paste into a chat as instructions |
 
 | App | Where to import and which file to use |
 | --- | --- |
@@ -93,7 +93,7 @@ Choose the file that matches the app’s import format. Import menus depend on t
 | Gemini Apps | In **Skills → Create → Upload**, select `SKILL.md` or `pinterest-research-root.zip`. [Gemini Help](https://support.google.com/gemini/answer/18977944?hl=en) |
 | Perplexity Computer | In **Plugins → Add custom**, select the skill upload option and choose `SKILL.md` or `pinterest-research-root.zip`. [Perplexity Help](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills) |
 | Microsoft 365 Copilot Chat | In **Plugins → Add → Upload**, select `SKILL.md` or `pinterest-research-root.zip`. This feature requires Copilot Premium. [Microsoft Learn](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills#upload-the-skill) |
-| Kimi Work | Upload `SKILL.md`, or provide the public [GitHub skill folder](https://github.com/cy41/pinrefs-rs/tree/v1.1.0/skills/pinterest-research) to Kimi’s skill import. [Kimi Skills](https://www.kimi.com/features/skills) |
+| Kimi Work | Upload `SKILL.md`, or provide the public [GitHub skill folder](https://github.com/cy41/pinrefs-rs/tree/v1.1.1/skills/pinterest-research) to Kimi’s skill import. [Kimi Skills](https://www.kimi.com/features/skills) |
 
 If your app offers a chat input only, paste `pinrefs-instructions.txt` to guide that conversation. Native skill registration uses the app’s skill importer or editor.
 

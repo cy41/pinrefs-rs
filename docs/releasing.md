@@ -4,24 +4,24 @@
 
 ## Release downloads
 
-[Pinrefs 1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) is distributed through GitHub Releases. It includes five native archives, six npm tarballs, four skill downloads and `SHA256SUMS`. The [npm launcher](https://www.npmjs.com/package/pinrefs) installs the platform package automatically. The steps below are for offline installs.
+[Pinrefs 1.1.1](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1) includes five native archives, one offline npm ZIP, four skill downloads and [`SHA256SUMS`](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SHA256SUMS). The [npm launcher](https://www.npmjs.com/package/pinrefs) installs the platform package automatically. The steps below are for offline installs.
 
 | Platform | Native archive | npm platform tarball |
 | --- | --- | --- |
-| Apple Silicon | macOS ARM64 `.tar.gz` | `pinrefs-darwin-arm64-1.1.0.tgz` |
-| Intel Mac | macOS x86-64 `.tar.gz` | `pinrefs-darwin-x64-1.1.0.tgz` |
-| Linux x86-64 (glibc) | Linux x86-64 `.tar.gz` | `pinrefs-linux-x64-1.1.0.tgz` |
-| Linux ARM64 (glibc) | Linux ARM64 `.tar.gz` | `pinrefs-linux-arm64-1.1.0.tgz` |
-| Windows x64 | Windows x64 `.zip` | `pinrefs-win32-x64-1.1.0.tgz` |
+| Apple Silicon | macOS ARM64 `.tar.gz` | `pinrefs-darwin-arm64-1.1.1.tgz` |
+| Intel Mac | macOS x86-64 `.tar.gz` | `pinrefs-darwin-x64-1.1.1.tgz` |
+| Linux x86-64 (glibc) | Linux x86-64 `.tar.gz` | `pinrefs-linux-x64-1.1.1.tgz` |
+| Linux ARM64 (glibc) | Linux ARM64 `.tar.gz` | `pinrefs-linux-arm64-1.1.1.tgz` |
+| Windows x64 | Windows x64 `.zip` | `pinrefs-win32-x64-1.1.1.tgz` |
 
 Compare your download against its entry in `SHA256SUMS`. Compute the hash with `shasum -a 256` on macOS, `sha256sum` on Linux, or `Get-FileHash -Algorithm SHA256` in PowerShell.
 
 Open a terminal in the extracted directory and run `./pinrefs --version` on macOS or Linux, or `.\pinrefs.exe --version` in PowerShell. The macOS and Linux archives include `./install.sh` for installing the CLI and Codex skill. Native archives run without Node.js or a Rust toolchain.
 
-For npm, use Node.js 20 or later. Download `pinrefs-1.1.0.tgz` and exactly one matching platform tarball. Run the following in a dedicated directory containing both tarballs, substituting the platform filename when needed.
+For npm, use Node.js 20 or later. Download the [offline npm bundle](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-npm-offline.zip), verify the ZIP against `SHA256SUMS`, then extract it. From the extracted directory, install `pinrefs-1.1.1.tgz` and exactly one platform tarball from the table above. This example is for Apple silicon.
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.0.tgz ./pinrefs-darwin-arm64-1.1.0.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.1.tgz ./pinrefs-darwin-arm64-1.1.1.tgz
 npx --no-install pinrefs --version
 ```
 
@@ -31,6 +31,7 @@ npx --no-install pinrefs --version
 cargo fetch --locked
 node scripts/notices.cjs --check
 python3 scripts/package-skills.py
+python3 tests/test_offline.py
 npm test
 ```
 
@@ -56,9 +57,10 @@ The registry check uses a temporary npm prefix and serves the built packages on 
 ## Prepare a GitHub release
 
 1. Keep `Cargo.toml`, `package.json`, and the platform package versions in sync. Build with `Cargo.lock` and regenerate the third-party notices if dependencies change.
-2. Check all five platform jobs in [GitHub Actions](https://github.com/cy41/pinrefs-rs/actions). Collect the archives and tarballs built from the tagged commit. Keep one shared npm CLI tarball and the five host-specific platform tarballs.
+2. Check all five platform jobs in [GitHub Actions](https://github.com/cy41/pinrefs-rs/actions). Collect the archives and tarballs built from the tagged commit. Keep the shared launcher and all five platform tarballs from `npm/` separate from the public registry builds in `npm-registry/`.
 3. Inspect the archives for the executable, license, and third-party notices. On Windows, confirm the ZIP contains `pinrefs.exe`. Smoke-test the installed command with `--version` and `--help` on each supported platform.
-4. Generate `SHA256SUMS` over the exact files being uploaded. Confirm the release tag, release notes, installation links, and checksums before publishing the GitHub Release.
+4. Put the six offline tarballs in `target/offline/`. Run `python3 scripts/package-offline.py target/offline target/release-assets` to create `pinrefs-X.Y.Z-npm-offline.zip`. Test an offline installation from the extracted ZIP.
+5. Generate `SHA256SUMS` for the five native archives, the offline ZIP and the four skill downloads. Upload those ten files and `SHA256SUMS` to a draft release. Confirm the tag, release notes, installation links and checksums before publishing.
 
 The Linux x64 CI job builds both ZIP layouts, the standalone Markdown skill and the text instructions from one source. Python 3 is only used to prepare these release assets. Publish the five native npm packages before the launcher, then verify the public registry installation in a clean prefix.
 
@@ -89,4 +91,4 @@ node scripts/stage-npm.cjs --registry
 
 Registry tarballs are written to `target/npm-registry/`. To stage a Windows build on a different host, pass the path to the verified executable followed by `win32 x64 --registry`. The Windows registry package is `pinrefs-windows-x64`. The launcher uses an npm alias so Node still resolves `pinrefs-win32-x64`. The Windows executable and its OS and CPU restrictions are identical in both distributions.
 
-Check the public version and tarball integrity for each package. A temporary `0.0.0-stage` version does not confirm availability. Test `npm install -g pinrefs` with an empty prefix and cache. Use the two original GitHub tarballs for offline installs. Mixing registry and offline tarballs can leave the Windows alias unresolved.
+Check the public version and tarball integrity for each package. A temporary `0.0.0-stage` version does not confirm availability. Test `npm install -g pinrefs` with an empty prefix and cache. For offline installs, use the launcher and matching platform tarball from the same GitHub release ZIP. Mixing registry and offline tarballs can leave the Windows alias unresolved.

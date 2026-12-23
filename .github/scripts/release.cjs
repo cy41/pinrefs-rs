@@ -78,7 +78,7 @@ function inspect(file, name, version) {
 }
 
 function artifacts(version) {
-  const { registryName } = require('../../scripts/stage-npm.cjs');
+  const { npmReadme, registryName } = require('../../scripts/stage-npm.cjs');
   const packages = [];
   const deps = {};
   for (const id of platforms) {
@@ -98,7 +98,10 @@ function artifacts(version) {
   const launcher = inspect('artifacts/pinrefs-linux-x64/npm-registry/pinrefs-' + version + '.tgz', 'pinrefs', version);
   assert.deepEqual(launcher.pkg.optionalDependencies, deps);
   assert.equal(launcher.pkg.bin.pinrefs, 'npm/pinrefs.cjs');
-  assert.ok(tar(launcher.file, 'npm/pinrefs.cjs').equals(fs.readFileSync('npm/pinrefs.cjs')));
+  for (const file of ['npm/pinrefs.cjs', 'skills/pinterest-research/SKILL.md', 'skills/pinterest-research/agents/openai.yaml']) {
+    assert.ok(tar(launcher.file, file).equals(fs.readFileSync(file)), 'Launcher content mismatch for ' + file);
+  }
+  assert.equal(tar(launcher.file, 'README.md').toString(), npmReadme(fs.readFileSync('README.md', 'utf8')));
   return [...packages, launcher];
 }
 

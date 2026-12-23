@@ -57,6 +57,7 @@ jobs:
           cargo clippy --offline --locked --all-targets -- -D warnings
           node scripts/notices.cjs --check
           python3 scripts/package-skills.py
+          python3 tests/test_offline.py
           node --test .github/scripts/release.test.cjs
       - name: Run Rust tests without Pinterest
         run: cargo test --release --offline --locked

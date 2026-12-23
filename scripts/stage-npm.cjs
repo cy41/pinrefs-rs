@@ -184,5 +184,5 @@ if (require.main === module) {
 }
 
 module.exports = {
-  executableName, npm, npmCommand, output, packageName, registryName, registryOutput, tarball,
+  executableName, npm, npmCommand, npmReadme, output, packageName, registryName, registryOutput, tarball,
 };
