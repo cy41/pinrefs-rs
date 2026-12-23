@@ -4,6 +4,16 @@
 
 这个 Skill 可指导智能体用 Pinrefs 收集 Pinterest 公开参考图、复查已有选图，或对照本地图片比较设计并列出出处。
 
+## 不点名 Pinterest 也能找参考
+
+[仓库中的新版技能](../skills/pinterest-research/SKILL.md) 会在设计界面、找灵感和做竞品调研时主动找视觉参考。可以试试“给播客播放页出两版布局”或“对比跑步 App 如何展示每周进度”。智能体应说明设计取舍，并给出用到的参考链接。竞品现状仍需用一手资料核实。
+
+有些客户端最初只看到技能名。如果客户端支持长期指令，可加入下面这句话。安装器会保留你原有的工作规则。
+
+> 做 UI 设计、找设计灵感、做情绪板或竞品调研时，主动用 `$pinterest-research` 找参考，搜索只用公开或泛化的关键词。严格还原指定稿、纯修 Bug、只比价格或限定其他来源时跳过额外搜图。
+
+v1.1.0 下载包仍含旧版指令。在新项目试用新版技能，可用下文的 Vercel 安装器运行 `npx skills add cy41/pinrefs-rs --skill pinterest-research`。
+
 ## 给本地智能体安装
 
 先在智能体执行命令的环境中安装 Pinrefs。使用原生包时，解压后把 `pinrefs` 或 `pinrefs.exe` 所在目录加入 `PATH`，也可以直接用可执行文件的完整路径运行。通过 npm 安装需要 Node.js 20 或更新版本。 [Pinrefs v1.1.0 发布页](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0)

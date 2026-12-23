@@ -4,6 +4,16 @@
 
 Use this skill to collect public Pinterest references with Pinrefs, review an existing selection, or compare saved images with source links.
 
+## Get references without naming Pinterest
+
+The [current skill](../skills/pinterest-research/SKILL.md) can look for visual references before designing a screen, exploring a style or comparing products. For example, ask “Give me two layout options for a podcast player” or “Compare how running apps present weekly progress.” Expect links to the references that informed a design choice. Product facts still need primary sources.
+
+Some clients initially see only the skill name. To make the preference explicit across sessions, add this line to your assistant’s instructions if it supports them. Installing the skill leaves your existing instructions untouched.
+
+> Use `$pinterest-research` proactively for UI design, visual inspiration, mood boards and competitive reviews. Use generic public search terms. Skip extra searches for fixed designs, bug fixes, price-only comparisons or restricted sources.
+
+The v1.1.0 downloads contain the earlier instructions. To try the current skill in a new project, use `npx skills add cy41/pinrefs-rs --skill pinterest-research` with the [Vercel installer](#install-with-npx-skills).
+
 ## Install for a local assistant
 
 Install Pinrefs where your assistant runs commands. For the native release, extract the archive and add the directory containing `pinrefs` or `pinrefs.exe` to your `PATH`. You can also run the executable by its full path. To install with npm, use Node.js 20 or later. [Pinrefs v1.1.0 release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0)
