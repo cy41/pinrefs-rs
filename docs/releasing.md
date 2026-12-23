@@ -4,24 +4,26 @@
 
 ## Release downloads
 
-[Pinrefs 1.1.1](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1) includes five native archives, one offline npm ZIP, four skill downloads and [`SHA256SUMS`](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SHA256SUMS). The [npm launcher](https://www.npmjs.com/package/pinrefs) installs the platform package automatically. The steps below are for offline installs.
+[Pinrefs 1.1.2](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.2) includes five native archives, one offline npm ZIP, four skill downloads and [`SHA256SUMS`](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/SHA256SUMS). The [npm launcher](https://www.npmjs.com/package/pinrefs) installs the platform package automatically. The steps below are for offline installs.
 
 | Platform | Native archive | npm platform tarball |
 | --- | --- | --- |
-| Apple Silicon | macOS ARM64 `.tar.gz` | `pinrefs-darwin-arm64-1.1.1.tgz` |
-| Intel Mac | macOS x86-64 `.tar.gz` | `pinrefs-darwin-x64-1.1.1.tgz` |
-| Linux x86-64 (glibc) | Linux x86-64 `.tar.gz` | `pinrefs-linux-x64-1.1.1.tgz` |
-| Linux ARM64 (glibc) | Linux ARM64 `.tar.gz` | `pinrefs-linux-arm64-1.1.1.tgz` |
-| Windows x64 | Windows x64 `.zip` | `pinrefs-win32-x64-1.1.1.tgz` |
+| Apple Silicon | macOS ARM64 `.tar.gz` | `pinrefs-darwin-arm64-1.1.2.tgz` |
+| Intel Mac | macOS x86-64 `.tar.gz` | `pinrefs-darwin-x64-1.1.2.tgz` |
+| Linux x86-64 (glibc) | Linux x86-64 `.tar.gz` | `pinrefs-linux-x64-1.1.2.tgz` |
+| Linux ARM64 (glibc) | Linux ARM64 `.tar.gz` | `pinrefs-linux-arm64-1.1.2.tgz` |
+| Windows x64 | Windows x64 `.zip` | `pinrefs-win32-x64-1.1.2.tgz` |
 
 Compare your download against its entry in `SHA256SUMS`. Compute the hash with `shasum -a 256` on macOS, `sha256sum` on Linux, or `Get-FileHash -Algorithm SHA256` in PowerShell.
 
-Open a terminal in the extracted directory and run `./pinrefs --version` on macOS or Linux, or `.\pinrefs.exe --version` in PowerShell. The macOS and Linux archives include `./install.sh` for installing the CLI and Codex skill. Native archives run without Node.js or a Rust toolchain.
+Open a terminal in the extracted directory and run `./pinrefs --version` on macOS or Linux, or `.\pinrefs.exe --version` in PowerShell. Native archives run without Node.js or a Rust toolchain.
 
-For npm, use Node.js 20 or later. Download the [offline npm bundle](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-npm-offline.zip), verify the ZIP against `SHA256SUMS`, then extract it. From the extracted directory, install `pinrefs-1.1.1.tgz` and exactly one platform tarball from the table above. This example is for Apple silicon.
+On macOS and Linux, run `./install.sh` from the extracted folder to install the CLI at `~/.local/bin/pinrefs` and the [Codex skill](skills.md#native-installer-on-macos-and-linux) at `~/.agents/skills/pinterest-research`. Add `~/.local/bin` to your `PATH`.
+
+For npm, use Node.js 20 or later. Download the [offline npm bundle](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-npm-offline.zip), verify the ZIP against `SHA256SUMS`, then extract it. From the extracted directory, install `pinrefs-1.1.2.tgz` and exactly one platform tarball from the table above. This example is for Apple silicon.
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.1.tgz ./pinrefs-darwin-arm64-1.1.1.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.2.tgz ./pinrefs-darwin-arm64-1.1.2.tgz
 npx --no-install pinrefs --version
 ```
 

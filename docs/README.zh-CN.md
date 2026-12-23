@@ -2,7 +2,7 @@
 
 [![npm 最新稳定版](https://img.shields.io/npm/v/pinrefs?style=flat&logo=npm&logoColor=white&labelColor=cb3837&color=25241f)](https://www.npmjs.com/package/pinrefs) [![主分支测试状态](https://img.shields.io/github/actions/workflow/status/cy41/pinrefs-rs/check.yml?branch=main&style=flat&label=CI&logo=githubactions&logoColor=white&labelColor=25241f&color=197358)](https://github.com/cy41/pinrefs-rs/actions/workflows/check.yml) [![AI 技能安装指南](badges/skills.svg)](skills.zh-CN.md) [![macOS · Linux · Windows](badges/platforms.svg)](#原生包与离线安装) [![MIT 许可](badges/license.svg)](../LICENSE)
 
-[English](../README.md) · **简体中文** · [下载 v1.1.1](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1) · [常用命令](#常用命令) · [AI 用例](#让-ai-帮忙) · [命令手册](cli.zh-CN.md)
+[English](../README.md) · **简体中文** · [下载 v1.1.2](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.2) · [常用命令](#常用命令) · [AI 用例](#让-ai-帮忙) · [命令手册](cli.zh-CN.md)
 
 **Pinrefs** 把 Pinterest 公开搜索、画板或单条 Pin 整理成离线图集。每张图都保留尺寸和出处，相同内容只存一份。原生版不依赖 Python、Node.js、浏览器插件或登录账号。
 
@@ -26,31 +26,31 @@ pinrefs skill install codex claude-code
 
 ### 原生包与离线安装
 
-从 [GitHub Release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.1) 选择对应电脑的安装包。可先核对 [SHA-256](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SHA256SUMS)。
+从 [GitHub Release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.2) 选择对应电脑的安装包。可先核对 [SHA-256](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/SHA256SUMS)。
 
 | 设备 | 下载 |
 | --- | --- |
-| macOS | [Apple 芯片](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-aarch64-apple-darwin.tar.gz) · [Intel](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-x86_64-apple-darwin.tar.gz) |
-| Linux（glibc） | [x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-x86_64-unknown-linux-gnu.tar.gz) · [ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-aarch64-unknown-linux-gnu.tar.gz) |
-| Windows | [x64 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-x86_64-pc-windows-msvc.zip) |
+| macOS | [Apple 芯片](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-aarch64-apple-darwin.tar.gz) · [Intel](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-x86_64-apple-darwin.tar.gz) |
+| Linux（glibc） | [x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-x86_64-unknown-linux-gnu.tar.gz) · [ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-aarch64-unknown-linux-gnu.tar.gz) |
+| Windows | [x64 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-x86_64-pc-windows-msvc.zip) |
 
-**macOS 和 Linux** 解压后进入目录，运行 `./pinrefs --version`。运行 `./install.sh` 可同时安装 CLI 与 Codex Skill，确保 `~/.local/bin` 已加入 PATH。macOS 构建未做 Apple 公证。
+**macOS 和 Linux** 解压后进入目录，运行 `./install.sh`。脚本将 CLI 安装到 `~/.local/bin/pinrefs`，将 [Codex Skill](skills.zh-CN.md#macos-和-linux-安装脚本) 安装到 `~/.agents/skills/pinterest-research`。请确保 `~/.local/bin` 已加入 `PATH`。macOS 构建未做 Apple 公证。
 
 **Windows** 解压后在 PowerShell 中运行 `.\pinrefs.exe --version`。将下文的 `pinrefs` 换成 `.\pinrefs.exe`，或将所在目录加入 Path。Windows 版未签名。
 
-**npm 离线安装** 需要 Node.js 20 或以上。下载并解压 [npm 离线包](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-1.1.1-npm-offline.zip)，在解压目录中打开终端。压缩包内有 6 个文件，只需安装主包和本机对应的平台包。
+**npm 离线安装** 需要 Node.js 20 或以上。下载并解压 [npm 离线包](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-1.1.2-npm-offline.zip)，在解压目录中打开终端。压缩包内有 6 个文件，只需安装主包和本机对应的平台包。
 
 以下示例适用于 Apple 芯片 Mac，其他平台将 `darwin-arm64` 替换为 `darwin-x64`、`linux-x64`、`linux-arm64` 或 `win32-x64`。
 
 ```sh
-npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.1.tgz ./pinrefs-darwin-arm64-1.1.1.tgz
+npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.2.tgz ./pinrefs-darwin-arm64-1.1.2.tgz
 pinrefs --version
 ```
 
 **源码安装** 需要 Rust 1.89 或更新版本。
 
 ```sh
-git clone --branch v1.1.1 --depth 1 https://github.com/cy41/pinrefs-rs.git
+git clone --branch v1.1.2 --depth 1 https://github.com/cy41/pinrefs-rs.git
 cd pinrefs-rs
 cargo install --locked --path .
 ```
@@ -100,9 +100,9 @@ pinrefs skill install codex claude-code cursor gemini-cli github-copilot
 
 内置 80 个安装目标。相同目录只安装一次，若发现本地编辑会保留文件。加 `--global` 可安装到用户目录。安装后新建对话。
 
-- Claude、Claude Desktop 和 Cowork 可导入[带目录的 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research.zip)。
-- Gemini、Microsoft 365 Copilot Chat 和 Perplexity Computer 可导入[单文件](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/SKILL.md)或[根目录 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinterest-research-root.zip)。
-- ChatGPT、Kimi Work 及其他聊天应用见[分平台指南](skills.zh-CN.md)。没有 Skill 入口时可粘贴[纯文本指令](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.1/pinrefs-instructions.txt)。
+- Claude、Claude Desktop 和 Cowork 可导入[带目录的 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinterest-research.zip)。
+- Gemini、Microsoft 365 Copilot Chat 和 Perplexity Computer 可导入[单文件](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/SKILL.md)或[根目录 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinterest-research-root.zip)。
+- ChatGPT、Kimi Work 及其他聊天应用见[分平台指南](skills.zh-CN.md)。没有 Skill 入口时可粘贴[纯文本指令](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.2/pinrefs-instructions.txt)。
 
 **没有终端时**
 
