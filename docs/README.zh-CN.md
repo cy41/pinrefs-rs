@@ -1,6 +1,8 @@
 ![Pinrefs · 离线收藏 Pinterest 设计参考](banner.svg)
 
-[English](../README.md) · [下载 v1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) · [命令手册](cli.zh-CN.md) · [多端 Skill 指南](skills.zh-CN.md)
+[![npm 最新稳定版](https://img.shields.io/npm/v/pinrefs?style=flat&logo=npm&logoColor=white&labelColor=cb3837&color=25241f)](https://www.npmjs.com/package/pinrefs) [![主分支测试状态](https://img.shields.io/github/actions/workflow/status/cy41/pinrefs-rs/check.yml?branch=main&style=flat&label=CI&logo=githubactions&logoColor=white&labelColor=25241f&color=197358)](https://github.com/cy41/pinrefs-rs/actions/workflows/check.yml) [![AI 技能安装指南](badges/skills.svg)](skills.zh-CN.md) [![macOS · Linux · Windows](badges/platforms.svg)](#原生包与离线安装) [![MIT 许可](badges/license.svg)](../LICENSE)
+
+[English](../README.md) · **简体中文** · [下载 v1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) · [常用命令](#常用命令) · [AI 用例](#让-ai-帮忙) · [命令手册](cli.zh-CN.md)
 
 **Pinrefs** 把 Pinterest 公开搜索、画板或单条 Pin 整理成离线图集。每张图都保留尺寸和出处，相同内容只存一份。原生版不依赖 Python、Node.js、浏览器插件或登录账号。
 
@@ -26,12 +28,11 @@ pinrefs skill install codex claude-code
 
 从 [GitHub Release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) 选择对应电脑的安装包。可先核对 [SHA-256](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/SHA256SUMS)。
 
-| 设备 | 原生包文件名后缀 |
+| 设备 | 下载 |
 | --- | --- |
-| Apple 芯片 Mac | `aarch64-apple-darwin.tar.gz` |
-| Intel Mac | `x86_64-apple-darwin.tar.gz` |
-| Linux x64 或 ARM64，glibc | `x86_64-unknown-linux-gnu.tar.gz` 或 `aarch64-unknown-linux-gnu.tar.gz` |
-| Windows x64 | `x86_64-pc-windows-msvc.zip` |
+| macOS | [Apple 芯片](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-apple-darwin.tar.gz) · [Intel](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-apple-darwin.tar.gz) |
+| Linux（glibc） | [x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-unknown-linux-gnu.tar.gz) · [ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-unknown-linux-gnu.tar.gz) |
+| Windows | [x64 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-pc-windows-msvc.zip) |
 
 **macOS 和 Linux** 解压后进入目录，运行 `./pinrefs --version`。运行 `./install.sh` 可同时安装 CLI 与 Codex Skill，确保 `~/.local/bin` 已加入 PATH。macOS 构建未做 Apple 公证。
 

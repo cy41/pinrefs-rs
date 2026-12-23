@@ -63,7 +63,8 @@ function npmReadme(readme) {
 
   // npm 页面没有仓库内其他文件。只转换临时包中的 README 链接。
   return readme
-    .replace(/(!?\[[^\]\n]*\]\()(<)?([^\s)>]+)/g,
+    // 先匹配图片，再匹配链接的目标，避免外层链接吞掉嵌套的徽章图片。
+    .replace(/(!\[[^\]\n]*\]\(|\]\()(<)?([^\s)>]+)/g,
       (_, start, angle = '', target) => `${start}${angle}${remote(target, start.startsWith('!'))}`)
     .replace(/\b(src|href)=(['"])([^'"\n]+)\2/g,
       (_, attribute, quote, target) => `${attribute}=${quote}${remote(target, attribute === 'src')}${quote}`);

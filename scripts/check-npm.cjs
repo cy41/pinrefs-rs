@@ -27,6 +27,17 @@ function exit(result, expected) {
   return result;
 }
 
+function checkReadme(directory) {
+  const readme = readFileSync(join(directory, 'node_modules', manifest.name, 'README.md'), 'utf8');
+  const repo = manifest.repository.replace(/^github:/, '');
+  const raw = `https://raw.githubusercontent.com/${repo}/main/`;
+  const blob = `https://github.com/${repo}/blob/main/`;
+  // 可点击的图片需要两个不同的地址。图片读原文件，点击则打开文档或保留页内锚点。
+  assert.ok(readme.includes(`](${raw}docs/badges/skills.svg)](${blob}docs/skills.md)`));
+  assert.ok(readme.includes(`](${raw}docs/badges/platforms.svg)](#native-downloads)`));
+  assert.ok(readme.includes(`](${raw}docs/badges/license.svg)](${blob}LICENSE)`));
+}
+
 function checkCommands(directory) {
   const help = exit(runCli(directory, ['--help']), 0);
   assert.match(help.stdout, /Usage: pinrefs/);
@@ -130,6 +141,7 @@ async function check() {
       '--no-save', '--no-package-lock', '--cache', join(temp, 'cache'),
       join(output, tarball(manifest.name)), join(output, tarball(name))], { cwd: directory });
 
+    checkReadme(directory);
     checkCommands(directory);
     const native = join(directory, 'node_modules', name);
     checkMissingAndMismatched(directory, native);

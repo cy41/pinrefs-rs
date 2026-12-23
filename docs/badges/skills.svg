@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="20" viewBox="0 0 76 20" role="img" aria-label="AI Skills">
+  <title>AI Skills</title>
+  <rect width="76" height="20" rx="3" fill="#342a4a"/>
+  <path fill="#d4c1ff" d="M12 3q.6 6.4 7 7-6.4.6-7 7-.6-6.4-7-7 6.4-.6 7-7Z"/>
+  <path fill="#ffe995" d="M18 2q.3 2.7 3 3-2.7.3-3 3-.3-2.7-3-3 2.7-.3 3-3Z"/>
+  <text x="25" y="14" fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11" textLength="43" lengthAdjust="spacingAndGlyphs">AI Skills</text>
+</svg>
