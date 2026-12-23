@@ -62,11 +62,26 @@ The registry check uses a temporary npm prefix and serves the built packages on 
 
 The Linux x64 CI job builds both ZIP layouts, the standalone Markdown skill and the text instructions from one source. Python 3 is only used to prepare these release assets. Publish the five native npm packages before the launcher, then verify the public registry installation in a clean prefix.
 
-CI builds and tests release candidates with read-only repository permissions. Publication is a separate release step.
+## Publish to npm
+
+[Release to npm](../.github/workflows/release.yml) uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for the launcher and five platform packages. Only its publication job requests an OIDC identity. Keep the trusted publisher set to `cy41/pinrefs-rs`, workflow `release.yml`, with direct publish permission on each package. No npm token is required.
+
+| Trigger | Result |
+| --- | --- |
+| Pull request or push to `main` | Run checks only |
+| Run **Release to npm** on `main`, leave **candidate** empty | Build and rehearse all six tarballs offline |
+| Run **Release to npm** on `main` with a newer `X.Y.Z-rc.N` | Publish to `next`. Keep `latest` unchanged |
+| Push a stable `vX.Y.Z` tag on a commit already in `main` | Publish to `latest` if the source version matches the tag |
+
+To rehearse, run `gh workflow run release.yml --ref main`. Passing `-f candidate=X.Y.Z-rc.N` with a real version makes a **public** npm release. Candidate builds change the Rust and npm versions only in their temporary checkouts. They leave repository files, Git tags and GitHub Releases untouched.
+
+Before tagging a stable release, update the Rust manifest and lockfile, the npm version and all five optional dependencies. Merge the changes into `main` and wait for checks to pass. Pushing the matching version tag starts publication automatically. Create the GitHub Release separately.
+
+The publication job checks tarball contents, publishes the five native packages and verifies their SHA-512 digests before releasing the launcher. A separate job installs from the public registry without credentials. If a network failure interrupts publication, rerun **failed jobs** on the original run to reuse the same artifacts. A retry will skip an existing version only if its integrity and distribution tag match. If the bytes differ, stop and investigate before choosing a new version.
 
 ### Public npm packages
 
-Keep the GitHub tarballs in `target/npm/` together for offline installation. For the public registry, run the following against each tested build. Publish the platform packages first and the launcher once.
+Keep the GitHub tarballs in `target/npm/` together for offline installation. To inspect the registry packages locally, run the following against each tested build.
 
 ```sh
 node scripts/stage-npm.cjs --registry

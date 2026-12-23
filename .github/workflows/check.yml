@@ -4,12 +4,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_version:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: pinrefs-${{ github.ref }}
+  group: pinrefs-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,6 +39,11 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      - name: Set the version in this disposable release build
+        if: inputs.release_version != ''
+        env:
+          VERSION: ${{ inputs.release_version }}
+        run: node .github/scripts/release.cjs prepare
       - name: Prepare toolchain
         run: |
           rustup default stable
@@ -47,6 +57,7 @@ jobs:
           cargo clippy --offline --locked --all-targets -- -D warnings
           node scripts/notices.cjs --check
           python3 scripts/package-skills.py
+          node --test .github/scripts/release.test.cjs
       - name: Run Rust tests without Pinterest
         run: cargo test --release --offline --locked
       - name: Install and test packed npm CLI
@@ -69,6 +80,7 @@ jobs:
           path: |
             target/skills/*
             target/npm/*.tgz
+            ${{ inputs.release_version && 'target/npm-registry/*.tgz' || '' }}
             target/*.tar.gz
             target/*.zip
           if-no-files-found: error
