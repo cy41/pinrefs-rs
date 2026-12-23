@@ -77,7 +77,7 @@ npx skills add cy41/pinrefs-rs@v1.1.0 --skill pinterest-research
 | 应用 | 导入入口与文件 |
 | --- | --- |
 | ChatGPT | 进入 **Plugins → Skills → Add**，可选择 **Upload from your computer** 尝试上传带目录的 ZIP，或选择 **Create with editor** 粘贴 `SKILL.md` 的内容。 [ChatGPT 帮助](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
-| Claude | 在 **Customize → Skills** 创建技能并选择上传，使用带目录的 `pinterest-research.zip`。 [Claude 帮助](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [ZIP 格式](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) |
+| Claude | 在 **Plugins → Add → Upload plugin** 选择带目录的 `pinterest-research.zip`。如果侧栏仍显示 **Customize**，走 **Customize → Skills → + → Create skill → Upload a skill**。需在设置中开启代码执行。 [Claude 帮助](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [ZIP 格式](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) |
 | Gemini 应用 | 在 **Skills → Create → Upload** 选择 `SKILL.md` 或 `pinterest-research-root.zip`。 [Gemini 帮助](https://support.google.com/gemini/answer/18977944?hl=en) |
 | Perplexity Computer | 在 **Plugins → Add custom** 中选择上传技能，使用 `SKILL.md` 或 `pinterest-research-root.zip`。 [Perplexity 帮助](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills) |
 | Microsoft 365 Copilot Chat | 在 **Plugins → Add → Upload** 选择 `SKILL.md` 或 `pinterest-research-root.zip`。该功能需要 Copilot Premium。 [Microsoft Learn](https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills#upload-the-skill) |
