@@ -14,6 +14,7 @@ pinrefs <command> --help
 | [`save`](#save) | Download a selection from a saved preview | As needed |
 | [`list`](#list) | Read a gallery's manifest | No |
 | [`verify`](#verify) | Check the image files in a gallery | No |
+| [`skill`](#skill) | List client paths and install the included skill | No |
 | [`resume`](#resume) | Fill gaps, repair files, and rebuild the HTML | As needed |
 
 ## `search`
@@ -125,3 +126,14 @@ On macOS or Linux, run the installer from the repository or an extracted native 
 ```
 
 Run `command -v pinrefs` to see which executable your shell uses. For release downloads and npm tarball installation, see the [homepage](../README.md).
+
+## `skill`
+
+```sh
+pinrefs skill list --json
+pinrefs skill install codex claude-code --dry-run
+pinrefs skill install claude-code --global
+pinrefs skill install --dir ./custom/skills
+```
+
+Defaults to the current project and `codex`. Use client IDs from `list`. A custom directory is the parent of `pinterest-research` and cannot be combined with a target or `--global`. [Client guide](skills.md)

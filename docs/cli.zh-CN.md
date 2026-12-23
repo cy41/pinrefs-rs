@@ -63,3 +63,14 @@ macOS 和 Linux 可在仓库或解压的原生包内运行以下命令。安装�
 ```
 
 版本文件位于 `~/.local/share/pinrefs-rs/releases`。CLI 入口在 `~/.local/bin/pinrefs`，Skill 在 `$CODEX_HOME/skills` 或 `~/.codex/skills`。npm 和 Cargo 安装只注册命令。不要把多个版本放在 PATH 的同一优先级上，可用 `command -v pinrefs` 检查实际命令。
+
+## 安装 Skill
+
+```sh
+pinrefs skill list --json
+pinrefs skill install codex claude-code --dry-run
+pinrefs skill install claude-code --global
+pinrefs skill install --dir ./custom/skills
+```
+
+默认安装到当前项目的 Codex 目录。自定义目录指 `pinterest-research` 的上级目录，不能同时指定客户端或 `--global`。详见[多端安装说明](skills.zh-CN.md)。

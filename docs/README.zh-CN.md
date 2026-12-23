@@ -1,6 +1,6 @@
 ![Pinrefs · 离线收藏 Pinterest 设计参考](banner.svg)
 
-[English](../README.md) · [下载 v1.0.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.0.0) · [命令手册](cli.zh-CN.md) · [Codex Skill](../skills/pinterest-research/SKILL.md)
+[English](../README.md) · [下载 v1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) · [命令手册](cli.zh-CN.md) · [多端 Skill 指南](skills.zh-CN.md)
 
 **Pinrefs** 把 Pinterest 公开搜索、画板或单条 Pin 整理成离线图集。每张图都保留尺寸和出处，相同内容只存一份。原生版不依赖 Python、Node.js、浏览器插件或登录账号。
 
@@ -14,7 +14,17 @@ pinrefs search "Swiss poster design" -n 10 --download -o ./posters
 
 ## 安装
 
-从 [GitHub Release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.0.0) 选择对应电脑的安装包。可先核对 [SHA-256](https://github.com/cy41/pinrefs-rs/releases/download/v1.0.0/SHA256SUMS)。
+已安装 Node.js 20 或更高版本时，从 [npm](https://www.npmjs.com/package/pinrefs) 安装命令。下面的例子在当前项目为 Codex 和 Claude Code 添加 Skill。
+
+```sh
+npm install -g pinrefs
+pinrefs --version
+pinrefs skill install codex claude-code
+```
+
+### 原生包与离线安装
+
+从 [GitHub Release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) 选择对应电脑的安装包。可先核对 [SHA-256](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/SHA256SUMS)。
 
 | 设备 | 原生包文件名后缀 |
 | --- | --- |
@@ -27,22 +37,22 @@ pinrefs search "Swiss poster design" -n 10 --download -o ./posters
 
 **Windows** 解压后在 PowerShell 中运行 `.\pinrefs.exe --version`。将下文的 `pinrefs` 换成 `.\pinrefs.exe`，或将所在目录加入 Path。Windows 版未签名。
 
-**npm** 需要 Node.js 20 或以上。在同一个 GitHub Release 里下载 `pinrefs-1.0.0.tgz` 和本机对应的平台包。进入下载目录，以下示例适用于 Apple 芯片 Mac，其他平台将 `darwin-arm64` 替换为 `darwin-x64`、`linux-x64`、`linux-arm64` 或 `win32-x64`。
+**npm 离线安装** 需要 Node.js 20 或以上。在同一个 GitHub Release 里下载 `pinrefs-1.1.0.tgz` 和本机对应的平台包。进入下载目录，以下示例适用于 Apple 芯片 Mac，其他平台将 `darwin-arm64` 替换为 `darwin-x64`、`linux-x64`、`linux-arm64` 或 `win32-x64`。
 
 ```sh
-npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.0.0.tgz ./pinrefs-darwin-arm64-1.0.0.tgz
+npm install -g --offline --ignore-scripts --no-audit --no-fund ./pinrefs-1.1.0.tgz ./pinrefs-darwin-arm64-1.1.0.tgz
 pinrefs --version
 ```
 
 **源码安装** 需要 Rust 1.89 或更新版本。
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/cy41/pinrefs-rs.git
+git clone --branch v1.1.0 --depth 1 https://github.com/cy41/pinrefs-rs.git
 cd pinrefs-rs
 cargo install --locked --path .
 ```
 
-## 五条常用命令
+## 常用命令
 
 | 命令 | 示例 | 用途 |
 | --- | --- | --- |
@@ -50,6 +60,8 @@ cargo install --locked --path .
 | `save` | `pinrefs save hits.json --pick 2,1,5 -o ./refs` | 按指定顺序保存 |
 | `list` | `pinrefs list ./refs` | 离线读取标题、尺寸和出处 |
 | `verify` | `pinrefs verify ./refs` | 离线核对文件长度、格式、尺寸和摘要 |
+| `skill list` | `pinrefs skill list --json` | 列出客户端标识和安装路径 |
+| `skill install` | `pinrefs skill install cursor claude-code --global` | 在用户级目录安装 Skill |
 | `resume` | `pinrefs resume ./refs` | 复用有效文件，补齐缺失和损坏项并重建页面 |
 
 搜索排序可能变化，用同一份 JSON 选图更稳。下例假设预览至少包含 5 条，编号从 1 开始。
@@ -73,7 +85,23 @@ pinrefs search "https://www.pinterest.com/search/pins/?q=editorial%20design" -n 
 
 ## 让 AI 帮忙
 
-需要能在本地执行命令的助手。分析设计时，还需要助手能打开本地图片。macOS 和 Linux 用户通过 `./install.sh` 安装后，在 Codex 新对话中即可使用。其他安装方式可将原生包里的整个 `skills/pinterest-research` 目录复制到 `$CODEX_HOME/skills` 或 `~/.codex/skills` 中。
+有终端的助手能运行 CLI 搜索、保存和校验图集。网页聊天也能根据上传的图片、预览或清单完成分析。上传 Skill 本身不会给网页应用授予本机访问权限。
+
+```sh
+pinrefs skill list
+pinrefs skill install codex claude-code cursor gemini-cli github-copilot --dry-run
+pinrefs skill install codex claude-code cursor gemini-cli github-copilot
+```
+
+内置 80 个安装目标。相同目录只安装一次，若发现本地编辑会保留文件。加 `--global` 可安装到用户目录。安装后新建对话。
+
+- Claude、Claude Desktop 和 Cowork 可导入[带目录的 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinterest-research.zip)。
+- Gemini、Microsoft 365 Copilot Chat 和 Perplexity Computer 可导入[单文件](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/SKILL.md)或[根目录 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinterest-research-root.zip)。
+- ChatGPT、Kimi Work 及其他聊天应用见[分平台指南](skills.zh-CN.md)。没有 Skill 入口时可粘贴[纯文本指令](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-instructions.txt)。
+
+**没有终端时**
+
+> 我上传了一份清单和三张截图。根据文件名和画面信息做匹配，给出来源链接和一条布局观察。无法确认的请标记，别把清单里没看到的图片当成已经检查过。
 
 **比较不同引导方式**
 

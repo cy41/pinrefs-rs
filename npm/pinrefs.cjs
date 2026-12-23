@@ -24,7 +24,7 @@ function executable() {
     manifestPath = require.resolve(`${platformPackage}/package.json`);
   } catch (error) {
     if (error.code !== 'MODULE_NOT_FOUND') throw error;
-    throw new Error(`Missing ${platformPackage}@${version}. Install both release tarballs with --include=optional.`);
+    throw new Error(`Missing ${platformPackage}@${version}. Run npm install -g --include=optional pinrefs@${version} to reinstall the CLI.`);
   }
   const { version: installed } = require(manifestPath);
   if (installed !== version) {

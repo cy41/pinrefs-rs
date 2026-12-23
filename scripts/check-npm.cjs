@@ -41,6 +41,15 @@ function checkCommands(directory) {
   assert.equal(stdin.stdout, '');
   assert.match(JSON.parse(stdin.stderr).error, /The input is not valid JSON/);
 
+  const preview = exit(runCli(directory, ['skill', 'install', 'codex', 'claude-code', '--dry-run', '--json']), 0);
+  assert.equal(JSON.parse(preview.stdout).installations.length, 2);
+  const installed = exit(runCli(directory, ['skill', 'install', 'codex', 'claude-code', '--json']), 0);
+  assert.equal(JSON.parse(installed.stdout).installations.length, 2);
+  for (const app of ['.agents', '.claude']) {
+    const skill = ['skills', 'pinterest-research', 'SKILL.md'];
+    assert.deepEqual(readFileSync(join(directory, app, ...skill)), readFileSync(join(directory, 'node_modules', 'pinrefs', ...skill)));
+  }
+
   const gallery = '图集 带空格';
   const galleryDir = join(directory, gallery);
   mkdirSync(galleryDir);

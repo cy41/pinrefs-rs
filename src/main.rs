@@ -3,6 +3,7 @@ mod library;
 mod media;
 mod model;
 mod network;
+mod skill;
 mod source;
 
 use anyhow::{Context, Result};
@@ -84,6 +85,11 @@ enum Command {
         /// Path to the gallery directory
         directory: PathBuf,
     },
+    /// List supported clients and install the bundled agent skill
+    Skill {
+        #[command(subcommand)]
+        cmd: skill::Command,
+    },
 }
 
 fn home() -> Result<PathBuf> {
@@ -158,6 +164,7 @@ fn run(cmd: Command) -> Result<Value> {
         Command::List { directory } => library::list(&path(&directory)?, false),
         Command::Verify { directory } => library::list(&path(&directory)?, true),
         Command::Resume { directory } => library::archive(&path(&directory)?, None, network::fetch),
+        Command::Skill { cmd } => skill::run(cmd),
     }
 }
 
@@ -258,10 +265,13 @@ fn main() -> ExitCode {
                 ..
             }
     );
+    let is_skill = matches!(cli.cmd, Command::Skill { .. });
     match run(cli.cmd) {
         Ok(out) => {
             if cli.json {
                 println!("{out:#}")
+            } else if is_skill {
+                skill::show(&out);
             } else {
                 show(&out, details);
             }

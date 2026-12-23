@@ -124,7 +124,7 @@ function stage(args) {
     const [native] = JSON.parse(npm(pack, { cwd: platformDir }));
     const [main] = JSON.parse(npm(pack, { cwd: mainDir }));
     const mainFiles = new Set(main.files.map(({ path }) => path));
-    for (const path of ['README.md', 'LICENSE', manifest.bin.pinrefs, 'skills/pinterest-research/SKILL.md']) {
+    for (const path of ['README.md', 'LICENSE', manifest.bin.pinrefs, 'skills/clients.json', 'skills/CLIENTS-LICENSE.txt', 'skills/pinterest-research/SKILL.md']) {
       if (!mainFiles.has(path)) throw new Error(`The launcher package is missing ${path}.`);
     }
     const nativeBinary = native.files.find(({ path }) => path === `bin/${filename}`);

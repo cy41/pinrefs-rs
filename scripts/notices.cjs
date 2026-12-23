@@ -101,6 +101,8 @@ function generateNotices() {
   for (const [text, { id, origins }] of groups) {
     lines.push(`[${id}]`, ...origins, '', text, '', '------------------------------------------------------------------------', '');
   }
+  lines.push('Client path data adapted from vercel-labs/skills 1.12.2 (docs/agents.md)', '',
+    readFileSync(join(root, 'skills', 'CLIENTS-LICENSE.txt'), 'utf8').trimEnd(), '');
   return lines.join('\n');
 }
 
