@@ -37,6 +37,8 @@ pinrefs skill install --dir .kiro/skills --dry-run --json
 
 Use the generated path to confirm that the client can load the skill. Open the same project in your assistant and start a new conversation. If it does not appear, check the client’s skill list and reload or restart the session.
 
+**Using the native installer on macOS or Linux?** `./install.sh` already installs the Codex skill under `$CODEX_HOME/skills` (usually `~/.codex/skills`). Codex can show two entries if you also install a separate copy under `~/.agents/skills`. For a shared user-level installation across clients, put the extracted executable on your `PATH` and use `pinrefs skill install codex claude-code --global` instead of running both installers.
+
 ### Client paths
 
 The 80 entries in the client table are installation targets. The table records the directories Pinrefs writes to. Client discovery and execution depend on the app, version, and workspace. [Pinrefs client table](../skills/clients.json) · [Vercel Skills target reference](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)

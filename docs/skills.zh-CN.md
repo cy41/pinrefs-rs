@@ -37,6 +37,8 @@ pinrefs skill install --dir .kiro/skills --dry-run --json
 
 核对生成路径，在智能体中打开同一项目，再开始新对话。如果技能列表里还没出现，按客户端指引重新加载或重启会话。
 
+**已在 macOS 或 Linux 运行过 `./install.sh`？** 脚本已把 Codex 技能装在 `$CODEX_HOME/skills`（通常是 `~/.codex/skills`）。如果又在 `~/.agents/skills` 安装一份，Codex 可能显示两个同名条目。新装时若想让多个客户端共用用户级技能，可直接把解压出的程序加入 `PATH`，运行 `pinrefs skill install codex claude-code --global`，跳过 `./install.sh`。
+
 ### 客户端路径
 
 客户端表中的 80 项是安装目标，记录 Pinrefs 会写入的目录。客户端是否加载和执行 Skill 取决于应用、版本和工作区。 [Pinrefs 客户端表](../skills/clients.json) · [Vercel Skills 目标文档](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
