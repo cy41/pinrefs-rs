@@ -1,6 +1,8 @@
 ![Pinrefs — a Pinterest CLI for offline galleries](docs/banner.svg)
 
-[简体中文](docs/README.zh-CN.md) · [Download v1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) · [Commands](#commands) · [AI skills](docs/skills.md) · [Examples](#use-with-an-ai-assistant) · [CLI reference](docs/cli.md)
+[![npm version](https://img.shields.io/npm/v/pinrefs?style=flat&logo=npm&logoColor=white&labelColor=cb3837&color=25241f)](https://www.npmjs.com/package/pinrefs) [![Build and tests](https://img.shields.io/github/actions/workflow/status/cy41/pinrefs-rs/check.yml?branch=main&style=flat&label=CI&logo=githubactions&logoColor=white&labelColor=25241f&color=197358)](https://github.com/cy41/pinrefs-rs/actions/workflows/check.yml) [![AI skills](docs/badges/skills.svg)](docs/skills.md) [![macOS · Linux · Windows](docs/badges/platforms.svg)](#native-downloads) [![MIT license](docs/badges/license.svg)](LICENSE)
+
+**English** · [简体中文](docs/README.zh-CN.md) · [Download v1.1.0](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) · [Commands](#commands) · [AI use cases](#use-with-an-ai-assistant) · [CLI reference](docs/cli.md)
 
 **Pinrefs** turns a Pinterest search, a public board or a single Pin into a folder you can browse offline. Each image keeps its dimensions and source link. Identical files share one copy.
 
@@ -30,8 +32,7 @@ Choose the [release](https://github.com/cy41/pinrefs-rs/releases/tag/v1.1.0) for
 
 | Computer | Download |
 | --- | --- |
-| Mac with Apple silicon | [macOS ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-apple-darwin.tar.gz) |
-| Mac with Intel processor | [macOS x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-apple-darwin.tar.gz) |
+| macOS | [Apple silicon](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-apple-darwin.tar.gz) · [Intel](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-apple-darwin.tar.gz) |
 | Linux with glibc | [x64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-unknown-linux-gnu.tar.gz) · [ARM64](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-aarch64-unknown-linux-gnu.tar.gz) |
 | Windows | [x64 ZIP](https://github.com/cy41/pinrefs-rs/releases/download/v1.1.0/pinrefs-1.1.0-x86_64-pc-windows-msvc.zip) |
 
