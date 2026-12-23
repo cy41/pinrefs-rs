@@ -11,6 +11,7 @@ const manifest = require('../package.json');
 
 const root = resolve(__dirname, '..');
 const output = join(root, 'target', 'npm');
+const registryOutput = join(root, 'target', 'npm-registry');
 
 function command(executable, args, options) {
   const result = spawnSync(executable, args, { encoding: 'utf8', ...options });
@@ -21,8 +22,8 @@ function command(executable, args, options) {
   return result.stdout;
 }
 
-function npm(args, options) {
-  if (process.platform !== 'win32') return command('npm', args, options);
+function npmCommand(args) {
+  if (process.platform !== 'win32') return ['npm', args];
 
   // Windows 的 npm.cmd 需要 shell。直接调用 Node 入口，保留参数原样。
   const dirs = [dirname(process.execPath), ...(process.env.PATH ?? '').split(delimiter)];
@@ -32,7 +33,11 @@ function npm(args, options) {
   ];
   const entry = candidates.find((path) => path && basename(path) === 'npm-cli.js' && existsSync(path));
   if (!entry) throw new Error('Cannot find npm-cli.js. Install Node.js with npm.');
-  return command(process.execPath, [entry, ...args], options);
+  return [process.execPath, [entry, ...args]];
+}
+
+function npm(args, options) {
+  return command(...npmCommand(args), options);
 }
 
 function packageName(platform = process.platform, arch = process.arch) {
@@ -64,16 +69,35 @@ function npmReadme(readme) {
       (_, attribute, quote, target) => `${attribute}=${quote}${remote(target, attribute === 'src')}${quote}`);
 }
 
+// GitHub 离线包沿用 Node 的 win32 平台名。公共 npm 用别名保留相同的模块路径。
+function registryName(name) {
+  return name === 'pinrefs-win32-x64' ? 'pinrefs-windows-x64' : name;
+}
+
+function registryManifest() {
+  const optionalDependencies = Object.fromEntries(
+    Object.entries(manifest.optionalDependencies).map(([name, version]) => {
+      const published = registryName(name);
+      return [name, published === name ? version : `npm:${published}@${version}`];
+    }),
+  );
+  return { ...manifest, optionalDependencies };
+}
+
 function stage(args) {
+  const registry = args.at(-1) === '--registry';
+  if (registry) args = args.slice(0, -1);
+  const destinationDir = registry ? registryOutput : output;
   if (![0, 1, 3].includes(args.length)) {
-    throw new Error('Run node scripts/stage-npm.cjs [<binary> [<platform> <arch>]]');
+    throw new Error('Run node scripts/stage-npm.cjs [<binary> [<platform> <arch>]] [--registry]');
   }
   const [file = join(root, 'target', 'release', executableName()), platform = process.platform,
     arch = process.arch] = args;
   const binary = resolve(file);
-  const name = packageName(platform, arch);
+  const id = packageName(platform, arch);
+  const name = registry ? registryName(id) : id;
   const filename = executableName(platform);
-  if (!Object.hasOwn(manifest.optionalDependencies, name)) {
+  if (!Object.hasOwn(manifest.optionalDependencies, id)) {
     throw new Error(`Missing optional dependency for ${platform}/${arch}.`);
   }
   if (Object.values(manifest.optionalDependencies).some((version) => version !== manifest.version)) {
@@ -117,6 +141,9 @@ function stage(args) {
       mkdirSync(dirname(destination), { recursive: true });
       cpSync(join(root, path), destination, { recursive: true });
     }
+    if (registry) {
+      writeFileSync(join(mainDir, 'package.json'), JSON.stringify(registryManifest(), null, 2) + '\n');
+    }
     writeFileSync(join(mainDir, 'README.md'), npmReadme(readFileSync(join(root, 'README.md'), 'utf8')));
 
     const pack = ['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', temp,
@@ -135,9 +162,9 @@ function stage(args) {
       throw new Error('The native package is missing third-party notices.');
     }
 
-    mkdirSync(output, { recursive: true });
+    mkdirSync(destinationDir, { recursive: true });
     for (const filename of [tarball(name), tarball(manifest.name)]) {
-      const path = join(output, filename);
+      const path = join(destinationDir, filename);
       copyFileSync(join(temp, filename), path);
       console.log(path);
     }
@@ -155,4 +182,6 @@ if (require.main === module) {
   }
 }
 
-module.exports = { executableName, npm, output, packageName, tarball };
+module.exports = {
+  executableName, npm, npmCommand, output, packageName, registryName, registryOutput, tarball,
+};

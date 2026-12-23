@@ -63,3 +63,15 @@ The registry check uses a temporary npm prefix and serves the built packages on 
 The Linux x64 CI job builds both ZIP layouts, the standalone Markdown skill and the text instructions from one source. Python 3 is only used to prepare these release assets. Publish the five native npm packages before the launcher, then verify the public registry installation in a clean prefix.
 
 CI builds and tests release candidates with read-only repository permissions. Publication is a separate release step.
+
+### Public npm packages
+
+Keep the GitHub tarballs in `target/npm/` together for offline installation. For the public registry, run the following against each tested build. Publish the platform packages first and the launcher once.
+
+```sh
+node scripts/stage-npm.cjs --registry
+```
+
+Registry tarballs are written to `target/npm-registry/`. To stage a Windows build on a different host, pass the path to the verified executable followed by `win32 x64 --registry`. The Windows registry package is `pinrefs-windows-x64`. The launcher uses an npm alias so Node still resolves `pinrefs-win32-x64`. The Windows executable and its OS and CPU restrictions are identical in both distributions.
+
+Check the public version and tarball integrity for each package. A temporary `0.0.0-stage` version does not confirm availability. Test `npm install -g pinrefs` with an empty prefix and cache. Use the two original GitHub tarballs for offline installs. Mixing registry and offline tarballs can leave the Windows alias unresolved.

@@ -51,10 +51,11 @@ jobs:
         run: cargo test --release --offline --locked
       - name: Install and test packed npm CLI
         run: npm test
+      - name: Test public npm package names and alias resolution on a local registry
+        run: node scripts/check-registry.cjs
       - name: Check native install, rollback and packaging
         if: runner.os != 'Windows'
         run: |
-          node scripts/check-registry.cjs
           ./scripts/check-install.sh
           ./scripts/package.sh
       - name: Check the portable Windows ZIP
