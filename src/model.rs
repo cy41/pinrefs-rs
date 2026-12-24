@@ -7,6 +7,7 @@ use url::Url;
 
 pub const SCHEMA: &str = "pinrefs/1";
 pub const MAX_IMAGE: u64 = 32 * 1024 * 1024;
+pub const MAX_VIDEO: u64 = 128 * 1024 * 1024;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Item {
@@ -21,6 +22,11 @@ pub struct Item {
     pub link: String,
     pub pinner: String,
     pub kind: String,
+    /// 单文件 HLS 清单标出的末段结束位置，保存后也要据此检查截断。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frames: Option<u32>,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub file: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -97,6 +103,23 @@ pub fn original(src: &str) -> bool {
         )
 }
 
+fn video_extension(src: &str) -> Option<&str> {
+    if src.len() > 2048 {
+        return None;
+    }
+    let path = src.strip_prefix("https://v1.pinimg.com/videos/")?;
+    let (stem, suffix) = path.rsplit_once('.')?;
+    stem.split('/').all(token).then_some(suffix)
+}
+
+pub fn video(src: &str) -> bool {
+    matches!(video_extension(src), Some("mp4" | "cmfv"))
+}
+
+pub fn playlist(src: &str) -> bool {
+    video_extension(src) == Some("m3u8")
+}
+
 impl Item {
     pub fn parse(v: &Value) -> Result<Self> {
         let string = |key: &str| v[key].as_str().unwrap_or_default();
@@ -105,10 +128,28 @@ impl Item {
             _ => string("id").to_owned(),
         };
         let src = string("src");
-        ensure!(
-            id.len() <= 180 && token(&id) && original(src),
-            "Expected a valid Pin ID and an original Pinterest image URL"
-        );
+        ensure!(id.len() <= 180 && token(&id), "Expected a valid Pin ID");
+        let kind = match string("kind") {
+            "video" => "video",
+            "animation" => "animation",
+            "video_cover" => "video_cover",
+            _ if v["media_stream"].as_object().is_some_and(|v| !v.is_empty()) => "video_cover",
+            _ => "image",
+        };
+        let expected_bytes = v["expected_bytes"].as_u64();
+        if kind == "video" {
+            ensure!(video(src), "Expected a Pinterest MP4 video URL");
+            ensure!(
+                (src.ends_with(".mp4") && v.get("expected_bytes").is_none())
+                    || expected_bytes.is_some_and(|n| (1..=MAX_VIDEO).contains(&n)),
+                "Expected a valid video file length"
+            );
+        } else {
+            ensure!(
+                original(src) && expected_bytes.is_none(),
+                "Expected an original Pinterest image URL"
+            );
+        }
         let dim = |key: &str, axis: &str| {
             v["resolution"]
                 .get(axis)
@@ -120,10 +161,8 @@ impl Item {
         let (width, height) = (dim("width", "x"), dim("height", "y"));
         ensure!(
             (1..=60_000_000).contains(&(u64::from(width) * u64::from(height))),
-            "Image dimensions are missing or exceed 60 million pixels"
+            "Media dimensions are missing or exceed 60 million pixels"
         );
-        let cover = string("kind") == "video_cover"
-            || v["media_stream"].as_object().is_some_and(|v| !v.is_empty());
         Ok(Self {
             pin_url: format!("https://www.pinterest.com/pin/{id}/"),
             id,
@@ -135,7 +174,8 @@ impl Item {
             alt: clean(string("alt"), 500),
             pinner: clean(string("pinner"), 100),
             link: outbound(string("link")),
-            kind: if cover { "video_cover" } else { "image" }.into(),
+            kind: kind.into(),
+            expected_bytes,
             ..Self::default()
         })
     }
@@ -146,17 +186,38 @@ impl Item {
             .any(|key| v.get(key).is_some());
         self.file = v["file"].as_str().unwrap_or_default().to_owned();
         self.bytes = v["bytes"].as_u64();
+        self.frames = v["frames"].as_u64().and_then(|n| u32::try_from(n).ok());
         self.sha256 = v["sha256"].as_str().unwrap_or_default().to_owned();
     }
 
+    pub fn pixels(&self) -> u64 {
+        u64::from(self.width) * u64::from(self.height)
+    }
+
+    pub fn byte_limit(&self) -> u64 {
+        if self.kind == "video" {
+            MAX_VIDEO
+        } else {
+            MAX_IMAGE
+        }
+    }
+
     pub fn valid_record(&self) -> bool {
+        let extensions: &[&str] = if self.kind == "video" {
+            &["mp4"]
+        } else {
+            &["jpg", "png", "webp", "gif"]
+        };
         self.sha256.len() == 64
             && self
                 .sha256
                 .bytes()
                 .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-            && self.bytes.is_some_and(|n| (1..=MAX_IMAGE).contains(&n))
-            && ["jpg", "png", "webp", "gif"]
+            && self
+                .bytes
+                .is_some_and(|n| (1..=self.byte_limit()).contains(&n))
+            && self.expected_bytes.is_none_or(|n| self.bytes == Some(n))
+            && extensions
                 .iter()
                 .any(|ext| self.file == format!("images/{}.{ext}", self.sha256))
     }
@@ -262,6 +323,38 @@ mod tests {
     fn row() -> Value {
         json!({"id":991234567890123456u64,"src":"https://i.pinimg.com/originals/aa/A.png","resolution":{"x":10,"y":20},"alt":"中, 文"})
     }
+    #[test]
+    fn video_hosts_extensions_and_playlist_lengths_are_strict() {
+        let mut v = row();
+        v["kind"] = json!("video");
+        assert!(Item::parse(&v).is_err());
+        for bad in [
+            "https://v1.pinimg.com.example.org/videos/a.mp4",
+            "https://v1.pinimg.com/videos/../a.mp4",
+            "https://v1.pinimg.com/videos/%2e%2e/a.mp4",
+            "https://v1.pinimg.com/videos/a.mp4?query",
+            "https://v1.pinimg.com/videos/a.m3u8",
+            "https://v1.pinimg.com/videos/m.cmfv",
+            "file:///videos/a.mp4",
+        ] {
+            v["src"] = json!(bad);
+            assert!(Item::parse(&v).is_err(), "{bad}");
+        }
+        v["src"] = json!("https://v1.pinimg.com/videos/f/a.cmfv");
+        v["expected_bytes"] = json!(MAX_VIDEO + 1);
+        assert!(Item::parse(&v).is_err());
+        v["expected_bytes"] = json!(MAX_VIDEO);
+        let mut item = Item::parse(&v).unwrap();
+        item.bytes = Some(MAX_VIDEO);
+        item.sha256 = "a".repeat(64);
+        item.file = format!("images/{}.mp4", item.sha256);
+        assert!(item.valid_record());
+        item.bytes = Some(MAX_VIDEO - 1);
+        assert!(!item.valid_record());
+        v["kind"] = json!("image");
+        assert!(Item::parse(&v).is_err());
+    }
+
     #[test]
     fn data_is_never_a_path() {
         let mut v = row();

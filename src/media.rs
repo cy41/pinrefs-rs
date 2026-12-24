@@ -1,6 +1,9 @@
-use crate::model::{Item, MAX_IMAGE};
+use crate::{model::Item, mp4};
 use anyhow::{Result, ensure};
-use image::{ImageFormat, ImageReader, Limits};
+use image::{
+    AnimationDecoder, ImageDecoder, ImageFormat, ImageReader, Limits,
+    codecs::{gif::GifDecoder, png::PngDecoder, webp::WebPDecoder},
+};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
@@ -11,6 +14,7 @@ pub struct Record {
     pub digest: String,
     pub size: u64,
     pub file: String,
+    pub frames: Option<u32>,
 }
 
 impl Record {
@@ -18,6 +22,7 @@ impl Record {
         item.sha256.clone_from(&self.digest);
         item.file.clone_from(&self.file);
         item.bytes = Some(self.size);
+        item.frames = self.frames;
         item.recorded = true;
     }
 }
@@ -25,9 +30,29 @@ impl Record {
 pub fn inspect(data: &[u8], item: &Item) -> Result<Record> {
     let size = data.len() as u64;
     ensure!(
-        (1..=MAX_IMAGE).contains(&size),
-        "The image is empty or exceeds 32 MiB"
+        (1..=item.byte_limit()).contains(&size),
+        "The file is empty or exceeds its size limit"
     );
+    let (suffix, frames) = if item.kind == "video" {
+        ensure!(
+            item.expected_bytes.is_none_or(|n| n == size),
+            "The MP4 length differs from the playlist"
+        );
+        mp4::validate(data, item.width, item.height)?;
+        ("mp4", None)
+    } else {
+        inspect_image(data, item)?
+    };
+    let digest = format!("{:x}", Sha256::digest(data));
+    Ok(Record {
+        file: format!("images/{digest}.{suffix}"),
+        size,
+        digest,
+        frames,
+    })
+}
+
+fn inspect_image(data: &[u8], item: &Item) -> Result<(&'static str, Option<u32>)> {
     let format = image::guess_format(data)?;
     // 部分解码器读完像素就返回，不能据此认定传输完整。
     let (suffix, complete) = match format {
@@ -39,7 +64,7 @@ pub fn inspect(data: &[u8], item: &Item) -> Result<Record> {
         ImageFormat::Png => ("png", data.ends_with(b"\0\0\0\0IEND\xaeB\x60\x82")),
         ImageFormat::WebP => (
             "webp",
-            data.get(4..8) == Some(&(size as u32 - 8).to_le_bytes()[..]),
+            data.get(4..8) == Some(&(data.len() as u32 - 8).to_le_bytes()[..]),
         ),
         ImageFormat::Gif => ("gif", data.ends_with(b";")),
         _ => anyhow::bail!("Unsupported image format"),
@@ -58,19 +83,54 @@ pub fn inspect(data: &[u8], item: &Item) -> Result<Record> {
         dims.0,
         dims.1
     );
-    let mut decoder = reader();
     let mut limits = Limits::default();
     limits.max_alloc = Some(512 * 1024 * 1024);
     limits.max_image_width = Some(item.width);
     limits.max_image_height = Some(item.height);
-    decoder.limits(limits);
-    decoder.decode()?;
-    let digest = format!("{:x}", Sha256::digest(data));
-    Ok(Record {
-        file: format!("images/{digest}.{suffix}"),
-        size,
-        digest,
-    })
+    let frame_stream = match format {
+        ImageFormat::Gif => {
+            let mut gif = GifDecoder::new(Cursor::new(data))?;
+            gif.set_limits(limits.clone())?;
+            Some(gif.into_frames())
+        }
+        ImageFormat::WebP => {
+            let webp = WebPDecoder::new(Cursor::new(data))?;
+            webp.has_animation().then(|| webp.into_frames())
+        }
+        ImageFormat::Png => {
+            let mut png = PngDecoder::new(Cursor::new(data))?;
+            png.set_limits(limits.clone())?;
+            if png.is_apng()? {
+                Some(png.apng()?.into_frames())
+            } else {
+                None
+            }
+        }
+        _ => None,
+    };
+    let mut count = 0u32;
+    if let Some(frames) = frame_stream {
+        // 逐帧释放，限制解压工作量，避免小而帧数极多的文件耗尽资源。
+        let pixels = item.pixels();
+        for frame in frames {
+            frame?;
+            count += 1;
+            ensure!(
+                count <= 4096 && pixels * u64::from(count) <= 1_000_000_000,
+                "Animation exceeds the frame or decoded pixel limit"
+            );
+        }
+        ensure!(count > 0, "The image has no frames");
+    } else {
+        let mut decoder = reader();
+        decoder.limits(limits);
+        decoder.decode()?;
+    }
+    ensure!(
+        item.kind != "animation" || count > 1,
+        "Expected an animation with multiple frames"
+    );
+    Ok((suffix, (count > 1).then_some(count)))
 }
 
 pub fn verified(root: &Path, item: &Item) -> Option<Record> {
@@ -85,11 +145,14 @@ pub fn verified(root: &Path, item: &Item) -> Option<Record> {
     let mut data = Vec::new();
     fs::File::open(path)
         .ok()?
-        .take(MAX_IMAGE + 1)
+        .take(item.byte_limit() + 1)
         .read_to_end(&mut data)
         .ok()?;
     let record = inspect(&data, item).ok()?;
-    (record.digest == item.sha256 && record.file == item.file && Some(record.size) == item.bytes)
+    (record.digest == item.sha256
+        && record.file == item.file
+        && Some(record.size) == item.bytes
+        && (item.frames.is_none() || item.frames == record.frames))
         .then_some(record)
 }
 
@@ -107,7 +170,16 @@ fn verify_batch(
         .iter()
         .map(|item| {
             let size = item.bytes?;
-            let key = (&item.file, size, &item.sha256, item.width, item.height);
+            let key = (
+                &item.file,
+                size,
+                &item.sha256,
+                item.width,
+                item.height,
+                &item.kind,
+                item.expected_bytes,
+                item.frames,
+            );
             Some(*seen.entry(key).or_insert_with(|| {
                 let position = jobs.len();
                 jobs.push(item);
@@ -143,12 +215,12 @@ fn verify_batch(
 
 fn memory_workers(item: &Item) -> usize {
     const PARALLEL_MEMORY: u64 = 256 * 1024 * 1024;
-    let pixels = u64::from(item.width) * u64::from(item.height);
+    let pixels = item.pixels();
     if pixels > 12_000_000 {
         return 1;
     }
     // 按两份 16 位 RGBA 像素缓冲和压缩数据估算每个任务的峰值。
-    let estimate = pixels * 16 + item.bytes.unwrap_or_default().min(MAX_IMAGE);
+    let estimate = pixels * 16 + item.bytes.unwrap_or_default().min(item.byte_limit());
     (PARALLEL_MEMORY / estimate.max(1)).clamp(1, 4) as usize
 }
 

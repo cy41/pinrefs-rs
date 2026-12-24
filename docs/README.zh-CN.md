@@ -14,6 +14,17 @@ pinrefs search "Swiss poster design" -n 10 --download -o ./posters
 
 ![Paper Studies 离线图集实拍](gallery.png)
 
+## 高清图与动效
+
+在 `pinrefs search --help` 列出 `--media` 的版本中，可以按短边像素筛选原图，或单独收集动图和视频。
+
+```sh
+pinrefs search "Swiss poster design" --media image --min-side 1080 --download -o ./hires
+pinrefs search "UI interaction animation" --media motion --download -o ./motion
+```
+
+`--media all` 混合收集各类素材，`video` 只选视频，`animation` 只选动图。放大后点图可按原尺寸查看，视频点开静音播放。详见[格式与限制](cli.zh-CN.md#高清图动图与视频)。
+
 ## 安装
 
 已安装 Node.js 20 或更高版本时，从 [npm](https://www.npmjs.com/package/pinrefs) 安装命令。下面的例子在当前项目为 Codex 和 Claude Code 添加 Skill。
@@ -124,6 +135,6 @@ pinrefs skill install codex claude-code cursor gemini-cli github-copilot
 
 ## 使用范围
 
-仅限访客可见内容，搜索和画板最多读取首批 50 条。部分访客链接无法单独打开，可以直接从预览 JSON 选图。视频只保存静态封面。项目独立于 Pinterest。请尊重访问限制与作者权利，Pin 链接和账号名本身无法证明作者或授权。
+仅限访客可见内容，搜索和画板最多读取首批 50 条。部分访客链接无法单独打开，可以直接从预览 JSON 选图。未指定媒体类型时，视频仍保存静态封面。项目独立于 Pinterest。请尊重访问限制与作者权利，Pin 链接和账号名本身无法证明作者或授权。
 
 [贡献指南](../CONTRIBUTING.md) · [安全反馈](../SECURITY.md) · [MIT 许可](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.txt)
