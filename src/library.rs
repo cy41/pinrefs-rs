@@ -135,9 +135,15 @@ fn prepare(root: &Path, new: Option<Plan>) -> Result<Plan> {
     Ok(plan)
 }
 
-type ImageKey = (String, u32, u32);
-fn key(item: &Item) -> ImageKey {
-    (item.src.clone(), item.width, item.height)
+type MediaKey = (String, u32, u32, bool, Option<u64>);
+fn key(item: &Item) -> MediaKey {
+    (
+        item.src.clone(),
+        item.width,
+        item.height,
+        item.kind == "animation",
+        item.expected_bytes,
+    )
 }
 
 pub fn archive(
@@ -167,12 +173,21 @@ pub fn archive(
     fs::create_dir_all(root.join("images"))?;
     let mut known = HashMap::new();
     let mut good = HashSet::new();
+    let mut found_animation = false;
     // 先核对所有本地文件。同一地址即使后面才出现有效副本也可以免下载。
     for (n, record) in media::verify_all(root, &plan.items).into_iter().enumerate() {
         if let Some(record) = record {
+            // 旧清单未记录帧数，重建图集时直接从已验证的原文件补齐。
+            if plan.items[n].frames.is_none() && record.frames.is_some() {
+                plan.items[n].frames = record.frames;
+                found_animation = true;
+            }
             known.insert(key(&plan.items[n]), record);
             good.insert(n);
         }
+    }
+    if found_animation {
+        checkpoint(root, &plan)?;
     }
     let mut transferred = 0;
     let mut blocked = false;
@@ -270,6 +285,121 @@ mod tests {
                 .collect(),
         }
     }
+    fn animation() -> Vec<u8> {
+        let mut data = Vec::new();
+        let mut gif = image::codecs::gif::GifEncoder::new(&mut data);
+        for n in [20, 55, 80] {
+            let pixels = image::RgbaImage::from_pixel(3, 2, image::Rgba([n, 50, 75, 255]));
+            gif.encode_frame(image::Frame::new(pixels)).unwrap();
+        }
+        drop(gif);
+        data
+    }
+
+    #[test]
+    fn resume_identifies_existing_animations_without_network_access() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let mut selection = plan();
+        selection.items.truncate(1);
+        selection.items[0].src = "https://i.pinimg.com/originals/a.gif".into();
+        archive(root, Some(selection), |_| Ok(animation())).unwrap();
+        let mut old = read(root).unwrap();
+        old.items[0].frames = None;
+        checkpoint(root, &old).unwrap();
+        let saved = fs::read(root.join(MANIFEST)).unwrap();
+        assert_eq!(list(root, true).unwrap()["count"], 1);
+        assert_eq!(fs::read(root.join(MANIFEST)).unwrap(), saved);
+        assert_eq!(archive(root, None, |_| panic!()).unwrap()["cached"], 1);
+        assert_eq!(read(root).unwrap().items[0].frames, Some(3));
+        assert!(
+            fs::read_to_string(root.join(INDEX))
+                .unwrap()
+                .contains(">Animation</span>")
+        );
+    }
+
+    #[test]
+    fn mixed_gallery_preserves_frames_and_video_through_repair() {
+        let mut plan = plan();
+        let gif = animation();
+        let video = crate::mp4::sample();
+        plan.items[0] = Item::parse(&json!({
+            "id":"gif","kind":"animation","src":"https://i.pinimg.com/originals/a.gif","width":3,"height":2
+        })).unwrap();
+        plan.items[1] = Item::parse(&json!({
+            "id":"movie","kind":"video","src":"https://v1.pinimg.com/videos/m.mp4","width":32,"height":24
+        })).unwrap();
+        plan.items[2] = Item {
+            id: "copy".into(),
+            pin_url: "https://www.pinterest.com/pin/copy/".into(),
+            ..plan.items[1].clone()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let out = archive(root, Some(plan), |src| {
+            Ok(if src.ends_with(".gif") {
+                gif.clone()
+            } else {
+                video.clone()
+            })
+        })
+        .unwrap();
+        assert_eq!(out["downloaded"], 2);
+        assert_eq!(out["cached"], 1);
+        assert_eq!(out["items"][0]["frames"], 3);
+        let paths: Vec<_> = out["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| root.join(item["file"].as_str().unwrap()))
+            .collect();
+        assert_eq!(fs::read(&paths[0]).unwrap(), gif);
+        assert_eq!(fs::read(&paths[1]).unwrap(), video);
+        assert_eq!(paths[1], paths[2]);
+        assert!(paths[1].to_str().unwrap().ends_with(".mp4"));
+        let html = fs::read_to_string(root.join(INDEX)).unwrap();
+        assert!(html.contains("Animation") && html.contains(".mp4#t="));
+        assert!(!html.contains("https://v1.pinimg.com/"));
+        assert_eq!(archive(root, None, |_| panic!()).unwrap()["cached"], 3);
+        fs::write(&paths[1], &video[..video.len() - 1]).unwrap();
+        fs::remove_file(root.join(LOCK)).unwrap();
+        let manifest = fs::read(root.join(MANIFEST)).unwrap();
+        assert_eq!(list(root, true).unwrap()["invalid"], json!([2, 3]));
+        assert!(!root.join(LOCK).exists());
+        assert_eq!(manifest, fs::read(root.join(MANIFEST)).unwrap());
+        let fixed = archive(root, None, |_| Ok(video.clone())).unwrap();
+        assert_eq!(fixed["downloaded"], 1);
+        assert_eq!(list(root, true).unwrap()["count"], 3);
+    }
+
+    #[test]
+    fn still_images_cannot_satisfy_a_motion_request_even_with_a_cached_copy() {
+        let mut plan = plan();
+        plan.items[1] = Item {
+            kind: "animation".into(),
+            ..plan.items[0].clone()
+        };
+        plan.items[2] = Item::parse(&json!({
+            "id":"v","kind":"video","src":"https://v1.pinimg.com/videos/movie.mp4","width":3,"height":2
+        })).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let out = archive(dir.path(), Some(plan), |_| {
+            Ok(media::sample(ImageFormat::Gif))
+        })
+        .unwrap();
+        assert_eq!(out["count"], 1);
+        assert_eq!(out["pending"], json!([2, 3]));
+        assert_eq!(out["failed"].as_array().unwrap().len(), 2);
+        let mut saved = read(dir.path()).unwrap();
+        saved.items[1] = Item {
+            kind: "animation".into(),
+            ..saved.items[0].clone()
+        };
+        checkpoint(dir.path(), &saved).unwrap();
+        assert_eq!(list(dir.path(), true).unwrap()["invalid"], json!([2]));
+    }
+
     #[test]
     fn save_retries_interrupted_first_checkpoint_without_touching_unrelated_files() {
         let root = tempfile::tempdir().unwrap();

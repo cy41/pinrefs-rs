@@ -303,6 +303,8 @@ fn bad_arguments_and_untrusted_sources_return_json_errors() {
     for args in [
         &["search", "demo", "-n", "0", "--json"][..],
         &["search", "demo", "-n", "51", "--json"],
+        &["search", "demo", "--min-side", "0", "--json"],
+        &["search", "demo", "--media", "unknown", "--json"],
         &["search", "demo", "-o", ROOT, "--json"],
         &[
             "search",

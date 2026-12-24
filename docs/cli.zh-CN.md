@@ -11,9 +11,32 @@ pinrefs search 'https://www.pinterest.com/panora_watch/uiux/' -n 4 --download -o
 pinrefs search 'https://www.pinterest.com/pin/177962622755068364/' --download
 ```
 
-关键词最长 300 个字符。搜索和公开画板默认 12 条，`-n` 取值为 1 至 50。首批结果会过滤推广内容、非 Pin 和缺失原图的数据，返回数量可能更少。单条 Pin 按 ID 匹配，不混入推荐。请输入完整 HTTPS 链接，暂不处理短链、登录后可见数据或视频流。
+关键词最长 300 个字符。关键词、搜索链接和公开画板共用一个请求和展示上限，`-n` 或 `--limit` 默认 12 条，可设为 1 至 50。比如 `-n 3` 只向 Pinterest 请求一批 3 条，最多展示 3 条。过滤推广内容、非 Pin 和不符合条件的素材后，预览的 `count` 等于实际展示的条数，不额外翻页补齐。单条 Pin 按 ID 匹配，不混入推荐。请输入完整 HTTPS 链接，暂不处理短链或登录后可见数据。
 
 预览不会写入图集。`--download` 会保存并生成页面。`-o` 指向空目录或同一份选图的已有目录。未指定时在 `PINREFS_HOME` 或 `~/.local/share/pinrefs` 下按标题和选图摘要建目录。保留 JSON 内的 `path`，也可显式指定路径来管理项目。
+
+## 高清图、动图与视频
+
+```sh
+pinrefs search 'Swiss typography poster design' --media image --min-side 1080 -n 12 --download -o ./posters
+pinrefs search 'mobile UI interaction animation' --media motion -n 6 --download -o ./motion
+pinrefs search 'loading animation gif' --media animation --json > animations.json
+```
+
+`--min-side` 指短边的最低像素数，横图和竖图都适用。只取 Pinterest 明确给出的原文件，不放大、不重编码。像素数无法保证源图对焦清晰。打开图集后，点图片可在适合窗口和 100% 原尺寸之间切换。
+
+| `--media` | 选取内容 |
+| --- | --- |
+| 省略 | 保留原有行为，取原图，视频取封面 |
+| `all` | 原图、动图和视频。视频无可用来源时可保留标注为 `video_cover` 的封面 |
+| `image` | 静态图片，排除已知动图和视频封面 |
+| `animation` | 原始 GIF 和标为动画的图片 |
+| `video` | 可直接保存的 MP4 视频 |
+| `motion` | 动图与视频。与 `video` 一样排除静态封面 |
+
+筛选在当前批次内进行，可能少于 `-n`，无匹配时明确报错。搜索预览按平台标记识别动图，实际保存时检查帧数。未标注的动态 WebP 或 APNG 可在下载后识别。用视频模式搜索时会读取公开播放列表，比较 MP4 和可用的 HLS 视频画幅，按实际播放尺寸筛选。支持 H.264 MP4 直链和指向单个完整 MP4 的未加密 HLS 点播清单。独立音轨、多文件分段、直播和加密流不在范围内。点视频卡片可静音起播，切换或关闭即停止。
+
+`save` 按预览中的地址保存。旧版预览、旧清单或导入数据如果只记录了封面，需要用新选项重新检索并保存到新目录。
 
 ## 选择与导入
 
@@ -31,11 +54,11 @@ pinrefs search 'portrait' -n 4 --json | pinrefs save - --pick 1,3 -o ./portraits
 
 | 命令 | 是否联网 | 行为 |
 | --- | --- | --- |
-| `pinrefs list ./refs` | 否 | 只读清单，不检查图片是否存在 |
+| `pinrefs list ./refs` | 否 | 只读清单，不检查媒体文件是否存在 |
 | `pinrefs verify ./refs` | 否 | 核对本地文件、长度、格式、尺寸与 SHA-256 |
-| `pinrefs resume ./refs` | 缺图或损坏时 | 复用已核验的图片，继续下载并重建 HTML |
+| `pinrefs resume ./refs` | 缺文件或损坏时 | 复用已核验的文件，继续下载并重建 HTML |
 
-支持 JPEG、PNG、GIF 和 WebP。单图不超过 32 MiB 和 6000 万像素。GIF 和动态 WebP 的解码检查针对首帧。视频只保存静态封面。校验并行度按本机 CPU 和图片大小调整，上限 4。下载依次进行，遇到 401、403 或 429 停止后续网络请求，请勿循环重试。
+支持 JPEG、PNG、GIF 和 WebP。单图不超过 32 MiB 和 6000 万像素。GIF、动态 WebP 和 APNG 逐帧解码，最多 4096 帧、累计 10 亿像素。多帧图写入 `frames`。单个 MP4 最多 128 MiB，检查容器、视频轨尺寸和样本边界，不逐帧解码视频。单文件 HLS 还核对清单声明的 `expected_bytes`。校验并行度按本机 CPU 和文件大小调整，上限 4。下载依次进行，遇到 401、403 或 429 停止后续网络请求，请勿循环重试。
 
 下载使用独占写锁，每成功一项就原子替换清单。若在第一次写入清单前中断，重跑原 `save`。已生成清单时使用 `resume`。远端重新编码后，若尺寸不变且校验通过，文件按新摘要另存并更新清单，`changed` 记录变化。若需要严格保全历史内容，先备份图集再执行修复。
 
@@ -50,7 +73,7 @@ pinrefs search 'portrait' -n 4 --json | pinrefs save - --pick 1,3 -o ./portraits
 | 4 | 请求或文件操作失败 | 读取标准错误，检查网络、权限或磁盘 |
 | 5 | 图集尚未完整 | 读取标准输出中的 `invalid`、`pending` 和可选的 `failed` |
 
-`planned` 为计划条目，`count` 为当前有效条目，`unique_count` 按文件摘要去重。`downloaded` 为本次成功下载数，`cached` 包含同一原图在本次处理中复用的记录。`pin_url` 指向 Pin 页面，`link` 是可能存在的站外链接，`pinner` 仅表示账号。
+`planned` 为计划条目，`count` 为当前有效条目，`unique_count` 按文件摘要去重。`downloaded` 为本次成功下载数，`cached` 包含同一素材在本次处理中复用的记录。`pin_url` 指向 Pin 页面，`link` 是可能存在的站外链接，`pinner` 仅表示账号。
 
 ## 切换安装
 

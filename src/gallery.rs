@@ -1,4 +1,4 @@
-//! 把已下载的 Pinterest 图片和视频封面渲染为离线图集。
+//! 把已下载的 Pinterest 图片、动图和视频渲染为离线图集。
 
 use std::cmp::Ordering;
 
@@ -32,18 +32,15 @@ fn escape(value: &str) -> String {
     escaped
 }
 
-fn valid_image_path(path: &str) -> bool {
-    let Some((hash, extension)) = path
+fn local_file_extension(path: &str) -> Option<&str> {
+    let (hash, extension) = path
         .strip_prefix("images/")
-        .and_then(|name| name.split_once('.'))
-    else {
-        return false;
-    };
-    hash.len() == 64
+        .and_then(|name| name.split_once('.'))?;
+    (hash.len() == 64
         && hash
             .bytes()
-            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-        && matches!(extension, "gif" | "jpg" | "jpeg" | "png" | "webp")
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')))
+    .then_some(extension)
 }
 
 fn valid_domain(domain: &str) -> bool {
@@ -128,10 +125,19 @@ fn first_text<'a>(values: &[&'a str]) -> &'a str {
 
 fn card(item: &Item) -> Result<(&'static str, String)> {
     let path = &item.file;
-    ensure!(
-        valid_image_path(path),
-        "Image files must be named by their SHA-256 hash under images/"
-    );
+    let video = item.kind == "video";
+    let extension = local_file_extension(path);
+    if video {
+        ensure!(
+            extension == Some("mp4"),
+            "Video files must be MP4s named by their SHA-256 hash under images/"
+        );
+    } else {
+        ensure!(
+            matches!(extension, Some("gif" | "jpg" | "jpeg" | "png" | "webp")),
+            "Image files must be named by their SHA-256 hash under images/"
+        );
+    }
     let (width, height) = (item.width, item.height);
     ensure!(
         width > 0 && height > 0,
@@ -162,18 +168,36 @@ fn card(item: &Item) -> Result<(&'static str, String)> {
             host.strip_prefix("www.").unwrap_or(host),
         ));
     }
-    let cover = if item.kind == "video_cover" {
-        r#"<span class="cover-label">Video cover</span>"#
+    let (action, preview) = if video {
+        (
+            "Play video",
+            format!(
+                r#"<video src="{path}#t=0.001" width="{width}" height="{height}" preload="metadata" muted playsinline aria-hidden="true"></video>"#
+            ),
+        )
     } else {
-        ""
+        (
+            "Enlarge image",
+            format!(
+                r#"<img src="{path}" width="{width}" height="{height}" alt="{alt}" loading="lazy" decoding="async">"#
+            ),
+        )
+    };
+    let badge = match item.kind.as_str() {
+        "video" => r#"<span class="cover-label video-label">Video</span>"#,
+        "video_cover" => r#"<span class="cover-label">Video cover</span>"#,
+        kind if kind == "animation" || item.frames.is_some_and(|frames| frames > 1) => {
+            r#"<span class="cover-label">Animation</span>"#
+        }
+        _ => "",
     };
 
     Ok((
         shape,
         format!(
             r#"<article class="card" data-shape="{shape}">
-  <button class="image-button" type="button" aria-label="Enlarge image · {title}">
-    <img src="{path}" width="{width}" height="{height}" alt="{alt}" loading="lazy" decoding="async">{cover}
+  <button class="image-button" type="button" aria-label="{action} · {title}">
+    {preview}{badge}
   </button>
   <div class="card-details">
     <h2 class="card-title" title="{title}">{title}</h2>
@@ -194,7 +218,7 @@ fn filters(cards: &[(&str, String)]) -> String {
     }
 
     let mut filters = String::from(concat!(
-        r#"<div class="filters" role="group" aria-label="Image orientation">"#,
+        r#"<div class="filters" role="group" aria-label="Orientation">"#,
         r#"<button type="button" data-shape="all" aria-pressed="true">All</button>"#,
     ));
     for (key, label) in options {
@@ -213,7 +237,7 @@ fn csp_hash(content: &str) -> String {
     )
 }
 
-/// 生成独立 HTML，图片文件相对于 HTML 放在 images/ 目录。
+/// 生成独立 HTML，媒体文件相对于 HTML 放在 images/ 目录。
 pub fn render(title: &str, items: &[&Item]) -> Result<String> {
     let cards = items
         .iter()
@@ -222,7 +246,12 @@ pub fn render(title: &str, items: &[&Item]) -> Result<String> {
     let filters = filters(&cards);
     let heading = escape(title);
     let count = cards.len();
-    let count_label = if count == 1 { "image" } else { "images" };
+    let count_unit = if items.iter().any(|item| item.kind == "video") {
+        "reference"
+    } else {
+        "image"
+    };
+    let plural = if count == 1 { "" } else { "s" };
     let contents = cards
         .into_iter()
         .map(|(_, html)| html)
@@ -243,7 +272,7 @@ pub fn render(title: &str, items: &[&Item]) -> Result<String> {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' file: data:; style-src {style_hash}; script-src {script_hash}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' file: data:; media-src 'self' file:; style-src {style_hash}; script-src {script_hash}">
 <link rel="icon" href="data:,">
 <title>{heading} · Pinterest Design References</title>
 <style>{STYLE}</style>
@@ -255,8 +284,8 @@ pub fn render(title: &str, items: &[&Item]) -> Result<String> {
       <p class="eyebrow"><span>PINTEREST</span> / Design references</p>
       <h1>{heading}</h1>
     </div>
-    <div class="header-tools">
-      <p class="count" role="status">{count} {count_label}</p>
+    <div class="header-tools" data-count-unit="{count_unit}">
+      <p class="count" role="status">{count} {count_unit}{plural}</p>
       {filters}
     </div>
   </header>
@@ -272,12 +301,18 @@ pub fn render(title: &str, items: &[&Item]) -> Result<String> {
         <h2 class="viewer-title" id="viewer-title"></h2>
         <p class="viewer-details" aria-live="polite"></p>
       </div>
-      <button class="icon-button viewer-close" type="button" aria-label="Close image viewer" autofocus>×</button>
+      <div class="viewer-actions">
+        <button class="size-button" type="button" aria-label="Show image at actual size" hidden>100%</button>
+        <button class="icon-button viewer-close" type="button" aria-label="Close viewer" autofocus>×</button>
+      </div>
     </div>
     <div class="viewer-stage">
-      <button class="icon-button viewer-prev" type="button" aria-label="Previous image">‹</button>
-      <img class="viewer-image" alt="">
-      <button class="icon-button viewer-next" type="button" aria-label="Next image">›</button>
+      <button class="icon-button viewer-prev" type="button" aria-label="Previous item">‹</button>
+      <div class="viewer-media" role="group" aria-label="Media" tabindex="-1">
+        <img class="viewer-image" alt="" hidden>
+        <video class="viewer-video" controls muted playsinline preload="metadata" aria-labelledby="viewer-title" tabindex="0" hidden></video>
+      </div>
+      <button class="icon-button viewer-next" type="button" aria-label="Next item">›</button>
     </div>
   </div>
 </dialog>
@@ -297,6 +332,16 @@ mod tests {
             file: format!("images/{}.png", "a".repeat(64)),
             width: 24,
             height: 32,
+            ..Item::default()
+        }
+    }
+
+    fn video() -> Item {
+        Item {
+            file: format!("images/{}.mp4", "b".repeat(64)),
+            kind: "video".into(),
+            width: 1280,
+            height: 720,
             ..Item::default()
         }
     }
@@ -401,6 +446,64 @@ mod tests {
     }
 
     #[test]
+    fn renders_local_videos_and_animated_images_with_their_original_links() {
+        let video = video();
+        let animation = Item {
+            file: format!("images/{}.webp", "c".repeat(64)),
+            frames: Some(2),
+            ..image()
+        };
+        let cover = Item {
+            kind: "video_cover".into(),
+            ..animation.clone()
+        };
+        let html = render("参考", &[&video, &animation, &cover]).unwrap();
+        assert!(html.contains(r#"role="status">3 references</p>"#));
+        assert!(html.contains(r#"aria-label="Play video · Untitled""#));
+        assert!(html.contains(&format!(
+            r#"<video src="{}#t=0.001" width="1280" height="720" preload="metadata" muted playsinline aria-hidden="true"></video>"#,
+            video.file
+        )));
+        assert!(html.contains(r#"<span class="cover-label video-label">Video</span>"#));
+        assert!(html.contains(r#"<video class="viewer-video" controls muted playsinline"#));
+        assert!(html.contains(&format!(r#"href="{}" target="_blank""#, video.file)));
+        assert!(html.contains(&format!(r#"<img src="{}""#, animation.file)));
+        assert_eq!(html.matches(r#"class="cover-label">Animation"#).count(), 1);
+        assert_eq!(
+            html.matches(r#"class="cover-label">Video cover"#).count(),
+            1
+        );
+    }
+
+    #[test]
+    fn requires_video_kind_and_an_exact_local_mp4_path_together() {
+        for file in [
+            image().file,
+            format!("https://example.com/images/{}.mp4", "a".repeat(64)),
+            format!("images/{}.mp4#t=1", "a".repeat(64)),
+            format!("images/{}.MP4", "a".repeat(64)),
+            format!("images/{}.mp4", "A".repeat(64)),
+            format!("images/sub/{}.mp4", "a".repeat(64)),
+        ] {
+            let error = render("参考", &[&Item { file, ..video() }]).unwrap_err();
+            assert_eq!(
+                error.to_string(),
+                "Video files must be MP4s named by their SHA-256 hash under images/"
+            );
+        }
+        assert!(
+            render(
+                "参考",
+                &[&Item {
+                    kind: "video_cover".into(),
+                    ..video()
+                }]
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
     fn shows_only_the_present_orientations() {
         let html = render(
             "参考",
@@ -421,7 +524,7 @@ mod tests {
 
         let single = render("参考", &[&image()]).unwrap();
         assert!(single.contains(r#"role="status">1 image</p>"#));
-        assert!(!single.contains("Image orientation"));
+        assert!(!single.contains(r#"aria-label="Orientation""#));
     }
 
     #[test]
@@ -431,7 +534,8 @@ mod tests {
         assert!(html.contains(r#"<p class="count" role="status">0 images</p>"#));
         assert!(html.contains(r#"<p class="empty">No images yet</p>"#));
         assert!(!html.contains("<article"));
-        assert!(!html.contains("Image orientation"));
+        assert!(!html.contains(r#"aria-label="Orientation""#));
+        assert!(html.contains("media-src 'self' file:;"));
         for (tag, directive) in [("style", "style-src"), ("script", "script-src")] {
             let (_, inline) = html.split_once(&format!("<{tag}>")).unwrap();
             let (inline, _) = inline.split_once(&format!("</{tag}>")).unwrap();

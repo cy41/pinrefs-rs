@@ -82,6 +82,17 @@ Cargo installs the command. To use the skill separately, follow the [AI setup](#
 | `skill install` | `pinrefs skill install cursor claude-code --global` | Install the bundled skill in your user directories. |
 | `resume` | `pinrefs resume ./refs` | Reuse verified files, fetch missing or damaged images and rebuild the page. |
 
+### High-resolution images and motion
+
+In a build with `--media` in `pinrefs search --help`, filter by the shorter edge in pixels or collect playable references. Use `--media all` for a mix, `--media video` for videos alone or `--media animation` for animated images.
+
+```sh
+pinrefs search "Swiss poster design" --media image --min-side 1080 --download -o ./hires
+pinrefs search "UI interaction animation" --media motion --download -o ./motion
+```
+
+Click an enlarged image to see it at 100%. Videos play muted with native controls. [Supported formats and limits](docs/cli.md#resolution-and-motion)
+
 ### Choose images from a saved preview
 
 Search rankings change. Save the preview once and pick from that file, even if a guest Pin later becomes unavailable by direct link. The following example assumes the preview contains at least five entries. Numbers start at 1.
@@ -162,6 +173,6 @@ For scripts, read `gallery` and `manifest` from the result. Exit `0` means succe
 
 ## Scope and attribution
 
-Pinrefs is independent of Pinterest. Public search and board previews read the first batch of up to 50 results. Video Pins yield still covers. Some guest IDs cannot be opened directly. Respect access limits and the rights of creators. A Pin link or account name alone does not establish authorship or permission.
+Pinrefs is independent of Pinterest. Public search and board previews read the first batch of up to 50 results. Without a media option, video Pins yield still covers. Some guest IDs cannot be opened directly. Respect access limits and the rights of creators. A Pin link or account name alone does not establish authorship or permission.
 
 [Contribute](CONTRIBUTING.md) · [Report an issue](https://github.com/cy41/pinrefs-rs/issues) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

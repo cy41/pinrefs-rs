@@ -1,5 +1,5 @@
-//! 页面与图片分开连接，访客会话只活到本次命令结束。
-use crate::model::{MAX_IMAGE, original};
+//! 页面与媒体分开连接，访客会话只活到本次命令结束。
+use crate::model::{MAX_IMAGE, MAX_VIDEO, original, playlist, video};
 use anyhow::{Result, ensure};
 use std::{fmt, sync::LazyLock, time::Duration};
 use ureq::{Agent, Body, http::Response};
@@ -92,6 +92,15 @@ fn backoff() {
 }
 
 pub fn get_text(url: &str) -> Result<String> {
+    if playlist(url) {
+        let mut response = request(|| CDN.get(url).call(), backoff)?;
+        return Ok(response
+            .body_mut()
+            .with_config()
+            .limit(256 * 1024)
+            .read_to_string()
+            .map_err(transfer)?);
+    }
     ensure!(
         url.starts_with("https://www.pinterest.com/") && !url.contains('\\'),
         "Expected a public Pinterest page URL"
@@ -117,18 +126,34 @@ pub fn get_text(url: &str) -> Result<String> {
 }
 
 pub fn fetch(src: &str) -> Result<Vec<u8>> {
-    ensure!(original(src), "Expected an original Pinterest image URL");
+    let is_video = video(src);
+    ensure!(is_video || original(src), "Expected a Pinterest media URL");
     let mut r = request(|| CDN.get(src).call(), backoff)?;
-    ensure!(
-        r.headers()
-            .get("content-type")
-            .and_then(|v| v.to_str().ok())
-            .is_some_and(|s| s.to_ascii_lowercase().starts_with("image/")),
-        "The server did not return an image"
-    );
+    let mime = r
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim();
+    let limit = if is_video {
+        ensure!(
+            mime.eq_ignore_ascii_case("video/mp4"),
+            "The server did not return an MP4 video"
+        );
+        MAX_VIDEO
+    } else {
+        ensure!(
+            mime.to_ascii_lowercase().starts_with("image/"),
+            "The server did not return an image"
+        );
+        MAX_IMAGE
+    };
     Ok(r.body_mut()
         .with_config()
-        .limit(MAX_IMAGE)
+        .limit(limit)
         .read_to_vec()
         .map_err(transfer)?)
 }

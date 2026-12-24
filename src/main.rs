@@ -1,7 +1,9 @@
 mod gallery;
+mod hls;
 mod library;
 mod media;
 mod model;
+mod mp4;
 mod network;
 mod skill;
 mod source;
@@ -34,15 +36,21 @@ struct Cli {
 enum Command {
     /// Preview Pinterest search results, a public board, or a single Pin
     #[command(
-        after_help = "Examples\n  pinrefs search \"mobile onboarding\" -n 12 --json > hits.json\n  pinrefs search \"mobile onboarding\" -n 6 --download -o ./refs\n  pinrefs search https://www.pinterest.com/panora_watch/uiux/ -n 6\n  pinrefs search https://www.pinterest.com/pin/177962622755068364/"
+        after_help = "Examples\n  pinrefs search \"mobile onboarding\" -n 12 --json > hits.json\n  pinrefs search \"mobile onboarding\" -n 6 --min-side 1080 --download -o ./refs\n  pinrefs search \"UI motion design\" --media motion --download -o ./motion\n  pinrefs search https://www.pinterest.com/panora_watch/uiux/ -n 6\n  pinrefs search https://www.pinterest.com/pin/177962622755068364/"
     )]
     Search {
         /// Search keywords or a Pinterest HTTPS URL
         #[arg(value_name = "QUERY_OR_URL")]
         query: String,
-        /// Maximum results from 1 to 50. A Pin URL returns one item
+        /// Maximum results to request and display (1–50). A Pin URL returns one item
         #[arg(short = 'n', long, value_name = "COUNT", default_value_t = 12)]
         limit: usize,
+        /// Select media. Use all for a mix or motion for animations and videos. Omit for images and video covers
+        #[arg(long, value_enum)]
+        media: Option<source::Media>,
+        /// Require at least this many pixels on the shorter side
+        #[arg(long, value_name = "PIXELS", value_parser = clap::value_parser!(u32).range(1..))]
+        min_side: Option<u32>,
         /// Download results and build a gallery
         #[arg(long)]
         download: bool,
@@ -73,13 +81,13 @@ enum Command {
         /// Path to the gallery directory
         directory: PathBuf,
     },
-    /// Verify image dimensions, format, and SHA-256 hashes offline
+    /// Verify media dimensions, format, and SHA-256 hashes offline
     #[command(after_help = "Example\n  pinrefs verify ./refs")]
     Verify {
         /// Path to the gallery directory
         directory: PathBuf,
     },
-    /// Download missing or damaged images and rebuild the gallery
+    /// Download missing or damaged files and rebuild the gallery
     #[command(after_help = "Example\n  pinrefs resume ./refs")]
     Resume {
         /// Path to the gallery directory
@@ -126,10 +134,16 @@ fn run(cmd: Command) -> Result<Value> {
         Command::Search {
             query,
             limit,
+            media,
+            min_side,
             download,
             output,
         } => {
-            let plan = source::search(&query, limit)?;
+            let filter = source::Filter {
+                media,
+                min_side: min_side.unwrap_or_default(),
+            };
+            let plan = source::search(&query, limit, filter, &mut network::get_text)?;
             if download {
                 save(plan, output)
             } else {
@@ -192,13 +206,17 @@ fn show(out: &Value, details: bool) {
                 .filter_map(|k| item[k].as_str())
                 .find(|s| !s.is_empty())
                 .unwrap_or_default();
-            let cover = if item["kind"] == "video_cover" {
-                "  Video cover"
-            } else {
-                ""
+            let label = match item["kind"].as_str() {
+                Some("video_cover") => "  Video cover".into(),
+                Some("video") => "  Video".into(),
+                _ if item["frames"].as_u64().is_some_and(|n| n > 1) => {
+                    format!("  Animation ({} frames)", item["frames"])
+                }
+                Some("animation") => "  Animation".into(),
+                _ => String::new(),
             };
             println!(
-                "{:2}. {:.80}  {} × {}{cover}\n    {}",
+                "{:2}. {:.80}  {} × {}{label}\n    {}",
                 n + 1,
                 name,
                 item["width"],
@@ -212,7 +230,15 @@ fn show(out: &Value, details: bool) {
             .as_str()
             .or_else(|| out["manifest"].as_str())
             .unwrap_or_default();
-        println!("{}    {gallery}", count_label(unique, "unique image"));
+        let has_video = out["items"]
+            .as_array()
+            .is_some_and(|items| items.iter().any(|i| i["kind"] == "video"));
+        let noun = if has_video {
+            "unique file"
+        } else {
+            "unique image"
+        };
+        println!("{}    {gallery}", count_label(unique, noun));
     }
     if let Some(downloaded) = out.get("downloaded") {
         println!("Downloaded {downloaded} · Reused {}", out["cached"]);
